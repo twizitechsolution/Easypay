@@ -3,7 +3,7 @@
   "appName": "EasyPay",
   "webDir": "public",
   "server": {
-    "url": "https://easypay-gamma.vercel.app",
+    "url": "https://champwars.com",
     "cleartext": true
   }
 }
