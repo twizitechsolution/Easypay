@@ -5,6 +5,7 @@ console.log('Running Comprehensive Test Suite...');
 const appHtml = fs.readFileSync('public/app.html', 'utf8');
 const indexHtml = fs.readFileSync('public/index.html', 'utf8');
 const adminHtml = fs.readFileSync('public/admin.html', 'utf8');
+const serverJs = fs.readFileSync('server/server.js', 'utf8');
 
 const tests = [
   {
@@ -45,7 +46,7 @@ const tests = [
   },
   {
     name: 'Req 7: Home page services & UPI transfer operational',
-    pass: appHtml.includes('openRechargeModal(\'Mobile Recharge\')') && appHtml.includes('openRechargeModal(\'Electricity\')') && appHtml.includes("openModal('rechargeModal')") && appHtml.includes('openSendMoneyModal()') && appHtml.includes("openModal('p2pPaymentModal')")
+    pass: appHtml.includes('openRechargeModal(\'Mobile Recharge\')') && appHtml.includes('openRechargeModal(\'Electricity\')') && appHtml.includes('id="viewRechargePay"') && appHtml.includes('openSendMoneyModal()') && appHtml.includes("openModal('p2pPaymentModal')")
   },
   {
     name: 'Req 8: Exact 5 bottom navigation tabs isolated routing',
@@ -313,6 +314,18 @@ const tests = [
           appHtml.includes('id="viewPayAnyone"') &&
           appHtml.includes('id="referLevelDropdownBtn"') &&
           appHtml.includes('id="viewProductDetails" style="display: none; position: fixed; top: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px;')
+  },
+  {
+    name: 'Req 53: A1Topup Recharge & Bill Payment API Integration',
+    pass: fs.existsSync('server/a1topup.js') &&
+          serverJs.includes("require('./a1topup')") &&
+          serverJs.includes('/api/recharge/execute') &&
+          serverJs.includes('/api/a1-callback') &&
+          appHtml.includes('id="viewRechargePay"') &&
+          appHtml.includes('/api/recharge/lookup') &&
+          appHtml.includes('executeA1TopupRechargeAfterPin') &&
+          adminHtml.includes('a1topupModeSelect') &&
+          adminHtml.includes('/api/admin/a1topup/config')
   }
 ];
 

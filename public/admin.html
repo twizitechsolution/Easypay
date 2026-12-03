@@ -2252,6 +2252,47 @@
             </form>
           </div>
 
+          <!-- A1Topup Recharge & Bill Payment API Manager -->
+          <div class="panel-card" style="margin-top: 20px;">
+            <div class="card-head">
+              <div>
+                <div class="card-title">A1Topup Recharge &amp; Bill Payment API</div>
+                <div class="card-subtitle">Configure your A1Topup API token, switch between Sandbox &amp; Live mode, and check wallet balance</div>
+              </div>
+              <button type="button" class="btn-topbar" onclick="checkA1TopupBalanceAdmin()">
+                <i class="fa-solid fa-wallet"></i> Check A1Topup Balance
+              </button>
+            </div>
+            <form onsubmit="saveA1TopupConfigAdmin(event)">
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label>API Environment Mode</label>
+                  <select id="a1topupModeSelect">
+                    <option value="sandbox">Sandbox Test Mode (Safe Testing)</option>
+                    <option value="live">Live Production Mode (Real Recharges)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>A1Topup API Token (a1t_...)</label>
+                  <input type="password" id="a1topupTokenInput" placeholder="Paste your a1t_... token (stored securely on server)">
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Callback Webhook URL (Paste in A1Topup Developer › Set Callback URL)</label>
+                <div style="display: flex; gap: 8px;">
+                  <input type="text" id="a1topupCallbackUrlDisplay" readonly value="https://easypay-gamma.vercel.app/api/a1-callback" style="background: #F8FAFC;">
+                  <button type="button" class="btn-topbar" onclick="navigator.clipboard?.writeText(document.getElementById('a1topupCallbackUrlDisplay').value); showToast('Callback URL copied!')">Copy</button>
+                </div>
+              </div>
+              <div class="modal-foot" style="display:flex; justify-content:space-between; align-items:center;">
+                <span id="a1topupStatusLabel" style="font-size:12px; font-weight:700; color:#64748B;">Mode: Sandbox</span>
+                <button type="submit" class="btn-topbar primary">
+                  <i class="fa-solid fa-key"></i> Save A1Topup Settings
+                </button>
+              </div>
+            </form>
+          </div>
+
           <!-- Home Page 3-Banner Promo Slider Manager -->
           <div class="panel-card" style="margin-top: 20px;">
             <div class="card-head">
@@ -4925,6 +4966,48 @@
       }
     }
 
+    async function loadA1TopupConfigAdmin() {
+      try {
+        const res = await fetch('/api/admin/a1topup/config');
+        const d = await res.json();
+        if (d && d.success) {
+          const sel = document.getElementById('a1topupModeSelect');
+          const lbl = document.getElementById('a1topupStatusLabel');
+          const inp = document.getElementById('a1topupTokenInput');
+          if (sel) sel.value = d.mode || 'sandbox';
+          if (lbl) lbl.innerText = 'Mode: ' + (d.mode || 'sandbox').toUpperCase() + (d.hasToken ? ' • Token Saved (' + d.tokenMasked + ')' : ' • No Token (Local Sandbox Simulation)');
+          if (inp && d.hasToken) inp.placeholder = 'Token saved (' + d.tokenMasked + ') — enter new to replace';
+        }
+      } catch (e) {}
+    }
+
+    async function saveA1TopupConfigAdmin(e) {
+      e.preventDefault();
+      const mode = document.getElementById('a1topupModeSelect')?.value || 'sandbox';
+      const token = (document.getElementById('a1topupTokenInput')?.value || '').trim();
+      const res = await fetch('/api/admin/a1topup/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mode, token })
+      });
+      const out = await res.json();
+      if (out.success) {
+        showToast('A1Topup settings saved (' + out.mode.toUpperCase() + ')');
+        loadA1TopupConfigAdmin();
+      } else {
+        showToast(out.error || 'Failed to save A1Topup settings');
+      }
+    }
+
+    async function checkA1TopupBalanceAdmin() {
+      try {
+        const res = await fetch('/api/admin/a1topup/balance');
+        const d = await res.json();
+        showToast('A1Topup Balance (' + (d.mode || 'sandbox') + '): ₹' + (d.balance || '0.00'));
+      } catch (e) { showToast('Could not fetch A1Topup balance'); }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadA1TopupConfigAdmin);
     document.addEventListener('DOMContentLoaded', loadHomeSlidersAdmin);
 
     // Save System Settings

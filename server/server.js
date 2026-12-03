@@ -3,6 +3,7 @@ const https = require('https');
 const fs = require('fs');
 const path = require('path');
 const hubble = require('./hubble');
+const a1topup = require('./a1topup');
 
 const PORT = process.env.PORT || 5000;
 const DB_PATH = path.join(__dirname, 'db.json');
@@ -2653,6 +2654,241 @@ async function requestHandler(req, res) {
         res.end(JSON.stringify({ error: e.message }));
       }
     });
+    return;
+  }
+
+  // --- 7B. A1Topup Recharge & Bill Payment APIs ---
+  if (url.startsWith('/api/recharge/lookup') && req.method === 'GET') {
+    const parsedUrl = new URL(req.url, 'http://localhost');
+    const num = parsedUrl.searchParams.get('number') || '';
+    const opOverride = parsedUrl.searchParams.get('operatorcode') || '';
+    const info = a1topup.lookupOperatorAndCircle(num);
+    if (!info) {
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, error: 'Enter at least 4 digits' }));
+      return;
+    }
+    if (opOverride) {
+      info.operatorCode = opOverride;
+      info.plans = a1topup.getPlansForOperator(opOverride);
+    }
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ success: true, ...info, circles: a1topup.CIRCLES }));
+    return;
+  }
+
+  if (url.startsWith('/api/recharge/operators') && req.method === 'GET') {
+    const parsedUrl = new URL(req.url, 'http://localhost');
+    const service = parsedUrl.searchParams.get('service') || 'Mobile Prepaid';
+    const key = Object.keys(a1topup.OPERATORS_BY_SERVICE).find(k => service.toLowerCase().includes(k.toLowerCase().split(' ')[0])) || 'Mobile Prepaid';
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({
+      success: true,
+      service: key,
+      operators: a1topup.OPERATORS_BY_SERVICE[key] || a1topup.OPERATORS_BY_SERVICE['Mobile Prepaid'],
+      circles: a1topup.CIRCLES
+    }));
+    return;
+  }
+
+  if (url === '/api/recharge/execute' && req.method === 'POST') {
+    let body = '';
+    req.on('data', chunk => body += chunk);
+    req.on('end', async () => {
+      try {
+        const { userId, userMobile, serviceType, operatorCode, operatorName, circleCode, number, amount, value1 } = JSON.parse(body || '{}');
+        const amt = parseFloat(amount) || 0;
+        if (amt < 10) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ success: false, error: 'Minimum recharge amount is ₹10' }));
+          return;
+        }
+        if (!number || String(number).trim().length < 4) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ success: false, error: 'Please enter a valid number / consumer ID' }));
+          return;
+        }
+
+        const data = readDb();
+        data.users = data.users || [];
+        const cleanMob = String(userMobile || '').replace(/\D/g, '');
+        const user = data.users.find(u => (userId && u.id === userId) || (cleanMob && String(u.mobile || '').replace(/\D/g, '') === cleanMob)) || data.user;
+        if (!user) {
+          res.writeHead(404, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ success: false, error: 'User not found' }));
+          return;
+        }
+        if (Number(user.walletBalance || 0) < amt) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ success: false, error: 'Insufficient E-Pay Wallet balance' }));
+          return;
+        }
+
+        // Debit wallet immediately
+        user.walletBalance = Math.round((Number(user.walletBalance || 0) - amt) * 100) / 100;
+        if (data.user && data.user.id === user.id) data.user.walletBalance = user.walletBalance;
+
+        const orderid = 'EPYRCG' + Date.now().toString().slice(-8) + Math.floor(10 + Math.random() * 89);
+        const cfg = (data.systemSettings && data.systemSettings.a1topup) || {};
+        const token = cfg.token || process.env.A1TOPUP_TOKEN || '';
+        const mode = cfg.mode || process.env.A1TOPUP_MODE || 'sandbox';
+
+        const apiRes = await a1topup.executeRecharge({
+          token,
+          mode,
+          operatorcode: operatorCode || 'RC',
+          number: String(number).trim(),
+          amount: amt,
+          orderid,
+          circlecode: circleCode || '0',
+          value1: value1 || ''
+        });
+
+        const finalStatus = (apiRes.status || 'Pending').toUpperCase();
+        const isFailure = finalStatus === 'FAILURE' || finalStatus === 'FAILED';
+        if (isFailure) {
+          // Auto-refund wallet immediately on Failure
+          user.walletBalance = Math.round((Number(user.walletBalance || 0) + amt) * 100) / 100;
+          if (data.user && data.user.id === user.id) data.user.walletBalance = user.walletBalance;
+        }
+
+        const txn = {
+          id: orderid,
+          utr: apiRes.opid || orderid,
+          a1Txid: apiRes.txid || '',
+          userId: user.id,
+          userMobile: user.mobile,
+          type: isFailure ? 'REFUND' : 'RECHARGE',
+          category: serviceType || 'Mobile Recharge',
+          title: (operatorName || operatorCode || 'Mobile') + ' ' + (serviceType || 'Recharge'),
+          number: String(number).trim(),
+          operatorCode: operatorCode || 'RC',
+          amount: amt,
+          status: isFailure ? 'FAILED' : (finalStatus === 'PENDING' ? 'PENDING' : 'SUCCESS'),
+          date: new Date().toISOString(),
+          timestamp: new Date().toISOString(),
+          refunded: isFailure
+        };
+        data.transactions = data.transactions || [];
+        data.transactions.unshift(txn);
+        writeDb(data);
+
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({
+          success: !isFailure,
+          status: apiRes.status || 'Success',
+          txid: apiRes.txid,
+          opid: apiRes.opid,
+          orderid,
+          simulated: Boolean(apiRes.simulated),
+          mode,
+          newBalance: user.walletBalance,
+          transaction: txn,
+          error: isFailure ? (apiRes.opid || 'Recharge failed and refunded to wallet') : null
+        }));
+      } catch (e) {
+        res.writeHead(500, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, error: e.message }));
+      }
+    });
+    return;
+  }
+
+  if (url.startsWith('/api/recharge/status') && req.method === 'GET') {
+    const parsedUrl = new URL(req.url, 'http://localhost');
+    const orderid = parsedUrl.searchParams.get('orderid') || '';
+    const data = readDb();
+    const txn = (data.transactions || []).find(t => t.id === orderid);
+    if (txn && (txn.status === 'FAILED' || txn.refunded)) {
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: true, status: 'Failure', orderid, opid: txn.utr || '', refunded: !!txn.refunded }));
+      return;
+    }
+    const cfg = (data.systemSettings && data.systemSettings.a1topup) || {};
+    const statusRes = await a1topup.checkStatus({
+      token: cfg.token || process.env.A1TOPUP_TOKEN || '',
+      mode: cfg.mode || process.env.A1TOPUP_MODE || 'sandbox',
+      orderid
+    });
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ success: true, ...statusRes }));
+    return;
+  }
+
+  // Official A1Topup GET Callback Webhook (?txid=ORDERID&status=Success|Failure&opid=REF)
+  if (url.startsWith('/api/a1-callback') && req.method === 'GET') {
+    const parsedUrl = new URL(req.url, 'http://localhost');
+    const orderid = parsedUrl.searchParams.get('txid') || '';
+    const cbStatus = (parsedUrl.searchParams.get('status') || '').trim();
+    const opid = parsedUrl.searchParams.get('opid') || '';
+
+    const data = readDb();
+    const txn = (data.transactions || []).find(t => t.id === orderid);
+    if (txn) {
+      const upper = cbStatus.toUpperCase();
+      if (upper === 'FAILURE' && !txn.refunded) {
+        const user = (data.users || []).find(u => u.id === txn.userId || u.mobile === txn.userMobile);
+        if (user) {
+          user.walletBalance = Math.round((Number(user.walletBalance || 0) + Number(txn.amount || 0)) * 100) / 100;
+          if (data.user && data.user.id === user.id) data.user.walletBalance = user.walletBalance;
+        }
+        txn.status = 'FAILED';
+        txn.refunded = true;
+      } else if (upper === 'SUCCESS') {
+        txn.status = 'SUCCESS';
+      }
+      if (opid) txn.utr = opid;
+      writeDb(data);
+    }
+    res.writeHead(200, { 'Content-Type': 'text/plain' });
+    res.end('OK');
+    return;
+  }
+
+  if (url === '/api/admin/a1topup/config' && req.method === 'GET') {
+    const data = readDb();
+    const cfg = (data.systemSettings && data.systemSettings.a1topup) || {};
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({
+      success: true,
+      mode: cfg.mode || 'sandbox',
+      hasToken: Boolean(cfg.token || process.env.A1TOPUP_TOKEN),
+      tokenMasked: cfg.token ? (cfg.token.slice(0, 6) + '••••' + cfg.token.slice(-4)) : ''
+    }));
+    return;
+  }
+
+  if (url === '/api/admin/a1topup/config' && req.method === 'POST') {
+    let body = '';
+    req.on('data', chunk => body += chunk);
+    req.on('end', () => {
+      try {
+        const { token, mode } = JSON.parse(body || '{}');
+        const data = readDb();
+        data.systemSettings = data.systemSettings || {};
+        data.systemSettings.a1topup = data.systemSettings.a1topup || {};
+        if (typeof token === 'string' && token.trim()) data.systemSettings.a1topup.token = token.trim();
+        if (mode === 'live' || mode === 'sandbox') data.systemSettings.a1topup.mode = mode;
+        writeDb(data);
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: true, mode: data.systemSettings.a1topup.mode, hasToken: Boolean(data.systemSettings.a1topup.token) }));
+      } catch (e) {
+        res.writeHead(500, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, error: e.message }));
+      }
+    });
+    return;
+  }
+
+  if (url === '/api/admin/a1topup/balance' && req.method === 'GET') {
+    const data = readDb();
+    const cfg = (data.systemSettings && data.systemSettings.a1topup) || {};
+    const bal = await a1topup.getBalance({
+      token: cfg.token || process.env.A1TOPUP_TOKEN || '',
+      mode: cfg.mode || process.env.A1TOPUP_MODE || 'sandbox'
+    });
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ success: true, ...bal }));
     return;
   }
 
