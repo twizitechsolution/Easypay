@@ -35,11 +35,13 @@ img { max-width: 100%; display: block; }
 }
 
 /* Header & Navigation */
-.ep-nav-wrap {
+#epSiteHeader {
   position: sticky;
   top: 0;
   z-index: 1000;
-  background: rgba(255, 255, 255, 0.94);
+}
+.ep-nav-wrap {
+  background: rgba(255, 255, 255, 0.96);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--ep-border);
 }
@@ -252,8 +254,8 @@ img { max-width: 100%; display: block; }
   align-items: center;
   gap: 10px;
 }
-.ep-float-badge.top { top: 20px; left: -18px; }
-.ep-float-badge.bottom { bottom: 20px; right: -14px; }
+.ep-float-badge.top { top: 28px; left: -24px; z-index: 5; }
+.ep-float-badge.bottom { bottom: 28px; right: -24px; z-index: 5; }
 
 /* Sections & Cards */
 .ep-section { padding: 72px 0; }
