@@ -2266,15 +2266,25 @@
             <form onsubmit="saveA1TopupConfigAdmin(event)">
               <div class="form-row-2">
                 <div class="form-group">
+                  <label>A1Topup API Username</label>
+                  <input type="text" id="a1topupUsernameInput" placeholder="Enter your A1Topup API Username">
+                </div>
+                <div class="form-group">
+                  <label>A1Topup API Password</label>
+                  <input type="password" id="a1topupPasswordInput" placeholder="Enter API Password (stored securely on server)">
+                </div>
+              </div>
+              <div class="form-row-2">
+                <div class="form-group">
                   <label>API Environment Mode</label>
                   <select id="a1topupModeSelect">
-                    <option value="sandbox">Sandbox Test Mode (Safe Testing)</option>
-                    <option value="live">Live Production Mode (Real Recharges)</option>
+                    <option value="live">Live Production Mode (business.a1topup.com/recharge)</option>
+                    <option value="sandbox">Sandbox Mode (Local Simulation if no credentials)</option>
                   </select>
                 </div>
                 <div class="form-group">
-                  <label>A1Topup API Token (a1t_...)</label>
-                  <input type="password" id="a1topupTokenInput" placeholder="Paste your a1t_... token (stored securely on server)">
+                  <label>Optional Bearer Token (if issued)</label>
+                  <input type="password" id="a1topupTokenInput" placeholder="Optional a1t_... token">
                 </div>
               </div>
               <div class="form-group">
@@ -4973,22 +4983,29 @@
         if (d && d.success) {
           const sel = document.getElementById('a1topupModeSelect');
           const lbl = document.getElementById('a1topupStatusLabel');
-          const inp = document.getElementById('a1topupTokenInput');
-          if (sel) sel.value = d.mode || 'sandbox';
-          if (lbl) lbl.innerText = 'Mode: ' + (d.mode || 'sandbox').toUpperCase() + (d.hasToken ? ' • Token Saved (' + d.tokenMasked + ')' : ' • No Token (Local Sandbox Simulation)');
-          if (inp && d.hasToken) inp.placeholder = 'Token saved (' + d.tokenMasked + ') — enter new to replace';
+          const usrInp = document.getElementById('a1topupUsernameInput');
+          const pwdInp = document.getElementById('a1topupPasswordInput');
+          const tokInp = document.getElementById('a1topupTokenInput');
+          if (sel) sel.value = d.mode || 'live';
+          if (usrInp && d.username) usrInp.value = d.username;
+          if (pwdInp && d.hasPassword) pwdInp.placeholder = 'Password saved — enter new to replace';
+          if (tokInp && d.hasToken) tokInp.placeholder = 'Token saved (' + d.tokenMasked + ')';
+          const authSummary = (d.username && d.hasPassword) ? ('User: ' + d.username) : (d.hasToken ? 'Token Saved' : 'No Credentials (Local Simulation)');
+          if (lbl) lbl.innerText = 'Mode: ' + (d.mode || 'live').toUpperCase() + ' • ' + authSummary;
         }
       } catch (e) {}
     }
 
     async function saveA1TopupConfigAdmin(e) {
       e.preventDefault();
-      const mode = document.getElementById('a1topupModeSelect')?.value || 'sandbox';
+      const mode = document.getElementById('a1topupModeSelect')?.value || 'live';
+      const username = (document.getElementById('a1topupUsernameInput')?.value || '').trim();
+      const pwd = (document.getElementById('a1topupPasswordInput')?.value || '').trim();
       const token = (document.getElementById('a1topupTokenInput')?.value || '').trim();
       const res = await fetch('/api/admin/a1topup/config', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ mode, token })
+        body: JSON.stringify({ mode, username, pwd, token })
       });
       const out = await res.json();
       if (out.success) {

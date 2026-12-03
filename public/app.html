@@ -5250,9 +5250,9 @@
               <span class="fc-bill-label">DTH Recharge</span>
             </button>
 
-            <button class="fc-bill-item-btn" onclick="openRechargeModal('Credit Card Bill')">
+            <button class="fc-bill-item-btn" onclick="openRechargeModal('Insurance / LIC')">
               <div class="fc-bill-icon-outline"><svg class="ep-svg-icon" style="width:23px;height:23px;"><use href="#ep-ic-creditcard"/></svg></div>
-              <span class="fc-bill-label">Credit Card</span>
+              <span class="fc-bill-label">LIC / Insurance</span>
             </button>
 
             <button class="fc-bill-item-btn" onclick="openRechargeModal('Broadband / WiFi')">
@@ -7679,7 +7679,7 @@
   <!-- ========================================== -->
   <!-- 5. 4-DIGIT SECURITY PIN VERIFICATION MODAL -->
   <!-- ========================================== -->
-  <div class="modal-overlay" id="securityPinModal" style="align-items: flex-end; z-index: 10002;">
+  <div class="modal-overlay" id="securityPinModal" style="align-items: flex-end; z-index: 20050;">
     <div class="modal-sheet" style="border-radius: 24px 24px 0 0; padding: 24px 20px 20px; text-align: center; min-height: 380px;">
       
       <!-- VIEW 1: PIN ENTRY KEYPAD -->
@@ -9838,8 +9838,33 @@
         return false;
       };
       data.user = u;
+      try {
+        const localBalRaw = localStorage.getItem('easypay_local_wallet_' + uid);
+        if (localBalRaw) {
+          const parsedBal = JSON.parse(localBalRaw);
+          if (parsedBal && typeof parsedBal.balance === 'number' && parsedBal.ts && (Date.now() - parsedBal.ts) < 3600000) {
+            data.user.walletBalance = parsedBal.balance;
+          }
+        }
+      } catch (e) {}
       data.investments = (data.investments || []).filter(belongsToUser);
-      data.transactions = (data.transactions || []).filter(belongsToUser);
+      let txns = (data.transactions || []).filter(belongsToUser);
+      try {
+        const localTxnsRaw = localStorage.getItem('easypay_local_txns_' + uid);
+        if (localTxnsRaw) {
+          const localTxns = JSON.parse(localTxnsRaw);
+          if (Array.isArray(localTxns)) {
+            const seenIds = new Set(txns.map(t => t.id));
+            for (const lt of localTxns) {
+              if (lt && lt.id && !seenIds.has(lt.id)) {
+                txns.unshift(lt);
+                seenIds.add(lt.id);
+              }
+            }
+          }
+        }
+      } catch (e) {}
+      data.transactions = txns;
       data.orders = (data.orders || []).filter(belongsToUser);
       data.vouchers = (data.vouchers || []).filter(belongsToUser);
       return data;
@@ -11874,6 +11899,8 @@
     let activeRcgService = 'Mobile Prepaid';
     let activeRcgPlans = [];
     let activeRcgPlanCategory = 'All';
+    let activeRcgOperators = [];
+    let rcgLookupSeq = 0;
 
     async function openRechargeModal(serviceName) {
       activeRcgService = serviceName || 'Mobile Recharge';
@@ -11886,20 +11913,19 @@
       if (titleEl) titleEl.innerText = activeRcgService;
 
       const u = appData.user || {};
-      const balEl = document.getElementById('rcgWalletBalText');
-      if (balEl) balEl.innerText = 'Wallet: ₹' + Number(u.walletBalance || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 });
-
       const isMobile = activeRcgService.toLowerCase().includes('mobile');
       const plansSec = document.getElementById('rcgPlansSection');
       const circleWrap = document.getElementById('rcgCircleWrap');
-      const detBadge = document.getElementById('rcgDetectedBadge');
+      const val1Wrap = document.getElementById('rcgValue1Wrap');
+      const val1Inp = document.getElementById('rcgValue1Input');
       const lbl = document.getElementById('rcgNumberLabel');
       const inp = document.getElementById('rcgNumberInput');
       const amtInp = document.getElementById('rcgAmountInput');
 
       if (plansSec) plansSec.style.display = isMobile ? 'block' : 'none';
       if (circleWrap) circleWrap.style.display = isMobile ? 'block' : 'none';
-      if (detBadge) detBadge.style.display = 'none';
+      if (val1Wrap) val1Wrap.style.display = 'none';
+      if (val1Inp) val1Inp.value = '';
 
       if (activeRcgService.includes('Electricity')) {
         if (lbl) lbl.innerText = 'Consumer Account Number (CA Number)';
@@ -11918,12 +11944,12 @@
         if (inp) { inp.placeholder = 'Enter Consumer Number'; inp.value = ''; }
         if (amtInp) amtInp.value = 850;
       } else if (activeRcgService.includes('Broadband')) {
-        if (lbl) lbl.innerText = 'Account / Landline Number';
-        if (inp) { inp.placeholder = 'Enter Broadband Account ID'; inp.value = ''; }
+        if (lbl) lbl.innerText = 'Landline / Broadband Number';
+        if (inp) { inp.placeholder = 'Enter Account / Landline Number'; inp.value = ''; }
         if (amtInp) amtInp.value = 699;
-      } else if (activeRcgService.includes('Credit Card')) {
-        if (lbl) lbl.innerText = 'Credit Card Last 4 Digits / Number';
-        if (inp) { inp.placeholder = 'Enter Card Number'; inp.value = ''; }
+      } else if (activeRcgService.includes('Insurance') || activeRcgService.includes('LIC')) {
+        if (lbl) lbl.innerText = 'Policy Number';
+        if (inp) { inp.placeholder = 'Enter LIC / Policy Number'; inp.value = ''; }
         if (amtInp) amtInp.value = 1000;
       } else {
         if (lbl) lbl.innerText = 'Enter 10-Digit Mobile Number';
@@ -11935,20 +11961,37 @@
       try {
         const res = await fetch((typeof API_BASE !== 'undefined' ? API_BASE : '') + '/api/recharge/operators?service=' + encodeURIComponent(activeRcgService));
         const data = await res.json();
+        activeRcgOperators = Array.isArray(data.operators) ? data.operators : [];
         const opSel = document.getElementById('rcgOperatorSelect');
         const cirSel = document.getElementById('rcgCircleSelect');
-        if (opSel && Array.isArray(data.operators)) {
-          opSel.innerHTML = data.operators.map(o => '<option value="' + o.code + '">' + o.name + '</option>').join('');
+        if (opSel && activeRcgOperators.length) {
+          opSel.innerHTML = activeRcgOperators.map(o => '<option value="' + o.code + '">' + o.name + '</option>').join('');
         }
         if (cirSel && Array.isArray(data.circles)) {
           cirSel.innerHTML = data.circles.map(c => '<option value="' + c.code + '">' + c.name + '</option>').join('');
         }
-        if (isMobile && inp && inp.value.length >= 10) {
+        updateValue1FieldForOperator();
+        if (isMobile && inp && inp.value.replace(/\D/g, '').length >= 4) {
           await onRechargeNumberInput(inp.value);
         } else {
           await onRechargeOperatorChanged();
         }
       } catch (e) { console.warn('Operator load error', e); }
+    }
+
+    function updateValue1FieldForOperator() {
+      const opCode = document.getElementById('rcgOperatorSelect')?.value || '';
+      const opObj = (activeRcgOperators || []).find(o => o.code === opCode);
+      const wrap = document.getElementById('rcgValue1Wrap');
+      const lbl = document.getElementById('rcgValue1Label');
+      const inp = document.getElementById('rcgValue1Input');
+      if (wrap && opObj && opObj.value1Label) {
+        wrap.style.display = 'block';
+        if (lbl) lbl.innerText = opObj.value1Label.toUpperCase();
+        if (inp) inp.placeholder = opObj.value1Label;
+      } else if (wrap) {
+        wrap.style.display = 'none';
+      }
     }
 
     function closeRechargePayView() {
@@ -11959,23 +12002,26 @@
     async function onRechargeNumberInput(val) {
       const isMobile = activeRcgService.toLowerCase().includes('mobile');
       if (!isMobile) return;
-      const digits = String(val || '').replace(/\D/g, '');
-      const detBadge = document.getElementById('rcgDetectedBadge');
-      if (digits.length < 4) {
-        if (detBadge) detBadge.style.display = 'none';
-        return;
-      }
+      const digits = String(val || '').replace(/\D/g, '').slice(-10);
+      if (digits.length < 4) return;
+      const mySeq = ++rcgLookupSeq;
       try {
         const res = await fetch((typeof API_BASE !== 'undefined' ? API_BASE : '') + '/api/recharge/lookup?number=' + encodeURIComponent(digits));
         const data = await res.json();
+        if (mySeq !== rcgLookupSeq) return;
         if (data && data.success) {
           const opSel = document.getElementById('rcgOperatorSelect');
           const cirSel = document.getElementById('rcgCircleSelect');
-          if (opSel && data.operatorCode) opSel.value = data.operatorCode;
-          if (cirSel && data.circleCode) cirSel.value = data.circleCode;
-          const sumEl = document.getElementById('rcgDetectedSummary');
-          if (sumEl) sumEl.innerText = data.operatorName + ' • ' + data.circleName;
-          if (detBadge) detBadge.style.display = 'flex';
+          if (opSel && data.operatorCode) {
+            if (Array.from(opSel.options).some(o => o.value === data.operatorCode)) {
+              opSel.value = data.operatorCode;
+            }
+          }
+          if (cirSel && data.circleCode) {
+            if (Array.from(cirSel.options).some(o => o.value === String(data.circleCode))) {
+              cirSel.value = String(data.circleCode);
+            }
+          }
           const tagEl = document.getElementById('rcgPlansOperatorTag');
           if (tagEl) tagEl.innerText = data.operatorName + ' Plans';
           activeRcgPlans = data.plans || [];
@@ -11985,6 +12031,7 @@
     }
 
     async function onRechargeOperatorChanged() {
+      updateValue1FieldForOperator();
       const isMobile = activeRcgService.toLowerCase().includes('mobile');
       if (!isMobile) return;
       const opSel = document.getElementById('rcgOperatorSelect');
@@ -12012,6 +12059,7 @@
     function renderRcgPlans() {
       const wrap = document.getElementById('rcgPlansList');
       if (!wrap) return;
+      const curAmt = parseFloat(document.getElementById('rcgAmountInput')?.value || 0) || 0;
       const list = activeRcgPlanCategory === 'All'
         ? activeRcgPlans
         : activeRcgPlans.filter(p => p.category === activeRcgPlanCategory);
@@ -12019,18 +12067,36 @@
         wrap.innerHTML = '<div style="text-align:center; padding:14px; color:#64748B; font-size:12px;">No plans in this category.</div>';
         return;
       }
-      wrap.innerHTML = list.map(p => `
-        <div onclick="selectRcgPlanAmount(${p.amount})" style="border: 1.5px solid #E2E8F0; border-radius: 14px; padding: 12px; cursor: pointer; background: #F8FAFC; transition: border-color 0.15s;" onmouseover="this.style.borderColor='#FF5722'" onmouseout="this.style.borderColor='#E2E8F0'">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-            <span style="font-family: var(--font-heading); font-size: 18px; font-weight: 900; color: #0F172A;">₹${p.amount}</span>
-            <div style="display: flex; gap: 6px; align-items: center;">
-              <span style="background: #FFF3E0; color: #FF5722; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 999px;">${p.validity}</span>
-              <span style="background: #ECFDF5; color: #059669; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 999px;">${p.data}</span>
+      wrap.innerHTML = list.map(p => {
+        const isSel = Number(p.amount) === Number(curAmt);
+        const border = isSel ? '#FF5722' : '#E2E8F0';
+        const bg = isSel ? '#FFF7ED' : '#F8FAFC';
+        return `
+          <div class="rcg-plan-card" data-amount="${p.amount}" onclick="selectRcgPlanAmount(${p.amount})" style="border: 1.5px solid ${border}; border-radius: 14px; padding: 12px; cursor: pointer; background: ${bg}; transition: all 0.15s;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+              <span style="font-family: var(--font-heading); font-size: 18px; font-weight: 900; color: #0F172A;">₹${p.amount}</span>
+              <div style="display: flex; gap: 6px; align-items: center;">
+                <span style="background: #FFF3E0; color: #FF5722; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 999px;">${p.validity}</span>
+                <span style="background: #ECFDF5; color: #059669; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 999px;">${p.data}</span>
+              </div>
             </div>
+            <div style="font-size: 11.5px; color: #475569; font-weight: 600;">${p.calls} • ${p.desc}</div>
           </div>
-          <div style="font-size: 11.5px; color: #475569; font-weight: 600;">${p.calls} • ${p.desc}</div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
+    }
+
+    function syncQuickChipsAndPlanCards(amt) {
+      document.querySelectorAll('#rcgQuickAmountChips .denom-chip').forEach(c => {
+        const chipAmt = Number(String(c.innerText || '').replace(/\D/g, ''));
+        c.classList.toggle('active', chipAmt === Number(amt));
+      });
+      document.querySelectorAll('#rcgPlansList .rcg-plan-card').forEach(card => {
+        const cardAmt = Number(card.getAttribute('data-amount') || 0);
+        const sel = cardAmt === Number(amt);
+        card.style.borderColor = sel ? '#FF5722' : '#E2E8F0';
+        card.style.background = sel ? '#FFF7ED' : '#F8FAFC';
+      });
     }
 
     function selectRcgPlanAmount(amt) {
@@ -12043,7 +12109,6 @@
     function selectRcgQuickAmount(amt) {
       const inp = document.getElementById('rcgAmountInput');
       if (inp) inp.value = amt;
-      document.querySelectorAll('#rcgQuickAmountChips .denom-chip').forEach(c => c.classList.toggle('active', c.innerText.includes(String(amt))));
       updateRechargePayBtn();
     }
 
@@ -12051,6 +12116,7 @@
       const amt = parseFloat(document.getElementById('rcgAmountInput')?.value || 0) || 0;
       const txt = document.getElementById('rcgProceedBtnText');
       if (txt) txt.innerText = 'Proceed to Pay ₹' + amt.toLocaleString('en-IN');
+      syncQuickChipsAndPlanCards(amt);
     }
 
     function proceedToRechargePin() {
@@ -12058,6 +12124,7 @@
       const amt = parseFloat(document.getElementById('rcgAmountInput')?.value || 0) || 0;
       const opSel = document.getElementById('rcgOperatorSelect');
       const cirSel = document.getElementById('rcgCircleSelect');
+      const val1 = (document.getElementById('rcgValue1Input')?.value || '').trim();
       const opCode = opSel ? opSel.value : 'RC';
       const opName = opSel && opSel.options[opSel.selectedIndex] ? opSel.options[opSel.selectedIndex].text : 'Reliance Jio';
       const cirCode = cirSel ? cirSel.value : '0';
@@ -12087,7 +12154,8 @@
             operatorName: opName,
             circleCode: cirCode,
             number: num,
-            amount: amt
+            amount: amt,
+            value1: val1
           });
         }
       };
@@ -12096,6 +12164,7 @@
 
     async function executeA1TopupRechargeAfterPin(payload) {
       const u = appData.user || {};
+      const uid = String(u.id || 'EPY98808');
       openBizLoader('Processing via A1Topup...', 600, async () => {
         try {
           const res = await fetch((typeof API_BASE !== 'undefined' ? API_BASE : '') + '/api/recharge/execute', {
@@ -12103,20 +12172,28 @@
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               ...payload,
-              userId: u.id || 'EPY98808',
+              userId: uid,
               userMobile: u.mobile || '9876548808'
             })
           });
           const data = await res.json();
           if (data.newBalance !== undefined && appData.user) {
-            appData.user.walletBalance = data.newBalance;
-            localStorage.setItem('easypay_session_user', JSON.stringify(appData.user));
+            appData.user.walletBalance = Number(data.newBalance);
+            try {
+              localStorage.setItem('easypay_session_user', JSON.stringify(appData.user));
+              localStorage.setItem('easypay_local_wallet_' + uid, JSON.stringify({ balance: Number(data.newBalance), ts: Date.now() }));
+            } catch (e) {}
             if (typeof updateWalletDisplay === 'function') updateWalletDisplay();
             if (typeof renderWallet === 'function') renderWallet();
           }
           if (data.transaction) {
             appData.transactions = appData.transactions || [];
             appData.transactions.unshift(data.transaction);
+            try {
+              const prev = JSON.parse(localStorage.getItem('easypay_local_txns_' + uid) || '[]');
+              prev.unshift(data.transaction);
+              localStorage.setItem('easypay_local_txns_' + uid, JSON.stringify(prev.slice(0, 50)));
+            } catch (e) {}
             if (typeof renderTransactions === 'function') renderTransactions();
           }
 
@@ -18949,12 +19026,7 @@
           <button type="button" onclick="const i=document.getElementById('rcgNumberInput'); if(i){i.value=''; onRechargeNumberInput('');}" style="background: #FFF3E0; color: #FF5722; border: none; border-radius: 8px; padding: 4px 8px; font-size: 11px; font-weight: 800; cursor: pointer;">Clear</button>
         </div>
 
-        <!-- Auto-Detected Operator & Circle Strip -->
-        <div id="rcgDetectedBadge" style="display: none; margin-top: 10px; background: #ECFDF5; border: 1px solid #A7F3D0; border-radius: 10px; padding: 7px 10px; font-size: 11.5px; font-weight: 700; color: #047857; align-items: center; justify-content: space-between;">
-          <span><i class="fa-solid fa-wand-magic-sparkles"></i> Auto-detected: <strong id="rcgDetectedSummary">Reliance Jio • Maharashtra &amp; Goa</strong></span>
-        </div>
-
-        <!-- Operator & Circle Selectors (Editable for MNP / Non-Mobile Billers) -->
+        <!-- Operator & Circle Selectors (Auto-updates on Mobile Number Change) -->
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px;">
           <div>
             <label style="font-size: 10px; font-weight: 800; color: #64748B; display: block; margin-bottom: 4px;">OPERATOR / BILLER</label>
@@ -18965,13 +19037,16 @@
             <select id="rcgCircleSelect" style="width: 100%; padding: 9px 10px; border-radius: 10px; border: 1.5px solid #E2E8F0; background: #FFFFFF; font-size: 12.5px; font-weight: 800; color: #0F172A; outline: none;"></select>
           </div>
         </div>
+        <div id="rcgValue1Wrap" style="display: none; margin-top: 10px;">
+          <label id="rcgValue1Label" style="font-size: 10px; font-weight: 800; color: #64748B; display: block; margin-bottom: 4px;">ADDITIONAL DETAILS</label>
+          <input type="text" id="rcgValue1Input" placeholder="Enter required value" style="width: 100%; padding: 9px 12px; border-radius: 10px; border: 1.5px solid #E2E8F0; background: #F8FAFC; font-size: 13px; font-weight: 700; color: #0F172A; outline: none; box-sizing: border-box;">
+        </div>
       </div>
 
       <!-- Amount Input Card -->
       <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 18px; padding: 14px 16px; margin-bottom: 12px;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
           <label style="font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase;">Recharge / Bill Amount (Min ₹10)</label>
-          <span style="font-size: 11px; font-weight: 700; color: #059669;" id="rcgWalletBalText">Wallet: ₹0.00</span>
         </div>
         <div style="display: flex; align-items: center; gap: 6px; border-bottom: 2px solid #FF5722; padding-bottom: 6px; margin-bottom: 10px;">
           <span style="font-size: 24px; font-weight: 900; color: #FF5722;">₹</span>

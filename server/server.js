@@ -2730,10 +2730,14 @@ async function requestHandler(req, res) {
 
         const orderid = 'EPYRCG' + Date.now().toString().slice(-8) + Math.floor(10 + Math.random() * 89);
         const cfg = (data.systemSettings && data.systemSettings.a1topup) || {};
+        const username = cfg.username || process.env.A1TOPUP_USERNAME || process.env.A1_USERNAME || '';
+        const pwd = cfg.pwd || process.env.A1TOPUP_PWD || process.env.A1_PASSWORD || '';
         const token = cfg.token || process.env.A1TOPUP_TOKEN || '';
-        const mode = cfg.mode || process.env.A1TOPUP_MODE || 'sandbox';
+        const mode = cfg.mode || process.env.A1TOPUP_MODE || 'live';
 
         const apiRes = await a1topup.executeRecharge({
+          username,
+          pwd,
           token,
           mode,
           operatorcode: operatorCode || 'RC',
@@ -2806,8 +2810,10 @@ async function requestHandler(req, res) {
     }
     const cfg = (data.systemSettings && data.systemSettings.a1topup) || {};
     const statusRes = await a1topup.checkStatus({
+      username: cfg.username || process.env.A1TOPUP_USERNAME || process.env.A1_USERNAME || '',
+      pwd: cfg.pwd || process.env.A1TOPUP_PWD || process.env.A1_PASSWORD || '',
       token: cfg.token || process.env.A1TOPUP_TOKEN || '',
-      mode: cfg.mode || process.env.A1TOPUP_MODE || 'sandbox',
+      mode: cfg.mode || process.env.A1TOPUP_MODE || 'live',
       orderid
     });
     res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -2848,12 +2854,17 @@ async function requestHandler(req, res) {
   if (url === '/api/admin/a1topup/config' && req.method === 'GET') {
     const data = readDb();
     const cfg = (data.systemSettings && data.systemSettings.a1topup) || {};
+    const username = cfg.username || process.env.A1TOPUP_USERNAME || process.env.A1_USERNAME || '';
+    const pwd = cfg.pwd || process.env.A1TOPUP_PWD || process.env.A1_PASSWORD || '';
+    const token = cfg.token || process.env.A1TOPUP_TOKEN || '';
     res.writeHead(200, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({
       success: true,
-      mode: cfg.mode || 'sandbox',
-      hasToken: Boolean(cfg.token || process.env.A1TOPUP_TOKEN),
-      tokenMasked: cfg.token ? (cfg.token.slice(0, 6) + '••••' + cfg.token.slice(-4)) : ''
+      mode: cfg.mode || 'live',
+      username,
+      hasPassword: Boolean(pwd),
+      hasToken: Boolean(token),
+      tokenMasked: token ? (token.slice(0, 6) + '••••' + token.slice(-4)) : ''
     }));
     return;
   }
@@ -2863,15 +2874,23 @@ async function requestHandler(req, res) {
     req.on('data', chunk => body += chunk);
     req.on('end', () => {
       try {
-        const { token, mode } = JSON.parse(body || '{}');
+        const { username, pwd, token, mode } = JSON.parse(body || '{}');
         const data = readDb();
         data.systemSettings = data.systemSettings || {};
         data.systemSettings.a1topup = data.systemSettings.a1topup || {};
+        if (typeof username === 'string' && username.trim()) data.systemSettings.a1topup.username = username.trim();
+        if (typeof pwd === 'string' && pwd.trim()) data.systemSettings.a1topup.pwd = pwd.trim();
         if (typeof token === 'string' && token.trim()) data.systemSettings.a1topup.token = token.trim();
         if (mode === 'live' || mode === 'sandbox') data.systemSettings.a1topup.mode = mode;
         writeDb(data);
         res.writeHead(200, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ success: true, mode: data.systemSettings.a1topup.mode, hasToken: Boolean(data.systemSettings.a1topup.token) }));
+        res.end(JSON.stringify({
+          success: true,
+          mode: data.systemSettings.a1topup.mode || 'live',
+          username: data.systemSettings.a1topup.username || '',
+          hasPassword: Boolean(data.systemSettings.a1topup.pwd),
+          hasToken: Boolean(data.systemSettings.a1topup.token)
+        }));
       } catch (e) {
         res.writeHead(500, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ success: false, error: e.message }));
@@ -2884,8 +2903,10 @@ async function requestHandler(req, res) {
     const data = readDb();
     const cfg = (data.systemSettings && data.systemSettings.a1topup) || {};
     const bal = await a1topup.getBalance({
+      username: cfg.username || process.env.A1TOPUP_USERNAME || process.env.A1_USERNAME || '',
+      pwd: cfg.pwd || process.env.A1TOPUP_PWD || process.env.A1_PASSWORD || '',
       token: cfg.token || process.env.A1TOPUP_TOKEN || '',
-      mode: cfg.mode || process.env.A1TOPUP_MODE || 'sandbox'
+      mode: cfg.mode || process.env.A1TOPUP_MODE || 'live'
     });
     res.writeHead(200, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ success: true, ...bal }));
