@@ -1,4 +1,4 @@
-/* Shared Navigation, Footer, Slider & Contact Form Controller for Ekta Pay Website */
+/* Shared Navigation, Footer, Slider & Interactive Helpers for Ekta Pay Private Limited */
 (function () {
   const path = window.location.pathname.toLowerCase();
   const isHome = path === '/' || path === '/home' || path === '/website.html';
@@ -14,14 +14,19 @@
       </svg>
     </span>`;
 
+  const loginIconSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>`;
+
   const navHost = document.getElementById('epSiteHeader');
   if (navHost) {
     navHost.innerHTML = `
       <header class="ep-nav-wrap">
         <div class="ep-container ep-nav">
-          <a href="/" class="ep-brand" aria-label="Ekta Pay Home">
+          <a href="/" class="ep-brand" aria-label="Ekta Pay Private Limited Home">
             ${logoSvg}
-            <span>Ekta <span style="color:#FF5722;">Pay</span></span>
+            <span style="display:flex;flex-direction:column;line-height:1.05;">
+              <span>Ekta <span style="color:#FF5722;">Pay</span></span>
+              <span style="font-size:9.5px;font-weight:700;color:#64748B;letter-spacing:0.6px;text-transform:uppercase;">Private Limited</span>
+            </span>
           </a>
 
           <nav class="ep-nav-links" aria-label="Primary Navigation">
@@ -34,7 +39,7 @@
 
           <div class="ep-nav-actions">
             <a href="/app" class="ep-btn ep-btn-primary">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+              ${loginIconSvg}
               <span>Login / Sign-up</span>
             </a>
             <button type="button" class="ep-hamburger" id="epMenuBtn" aria-label="Toggle Menu">
@@ -48,7 +53,7 @@
           <a href="/services" class="${isServices ? 'active' : ''}">Services</a>
           <a href="/platform" class="${isPlatform ? 'active' : ''}">Digital App</a>
           <a href="/contact" class="${isContact ? 'active' : ''}">Contact Us</a>
-          <a href="/app" class="ep-btn ep-btn-primary" style="margin-top:6px;">Login / Sign-up to Ekta Pay App</a>
+          <a href="/app" class="ep-btn ep-btn-primary" style="margin-top:6px;">${loginIconSvg} <span>Login / Sign-up</span></a>
         </div>
       </header>
     `;
@@ -68,11 +73,14 @@
             <div>
               <a href="/" class="ep-brand" style="color:#FFFFFF; margin-bottom:14px;">
                 ${logoSvg}
-                <span>Ekta <span style="color:#FF7043;">Pay</span></span>
+                <span style="display:flex;flex-direction:column;line-height:1.05;">
+                  <span>Ekta <span style="color:#FF7043;">Pay</span></span>
+                  <span style="font-size:9.5px;font-weight:700;color:#94A3B8;letter-spacing:0.6px;text-transform:uppercase;">Private Limited</span>
+                </span>
               </a>
-              <p style="font-size:14px; color:#94A3B8; margin:0 0 10px; max-width:300px;">
-                <strong>Building Trust. Creating Opportunities.</strong><br>
-                Your Trusted Partner for Growth and Success across enterprise consultancy, real estate, manpower, and digital financial services.
+              <p style="font-size:14px; color:#94A3B8; margin:0 0 12px; max-width:310px;">
+                <strong style="color:#FFFFFF;">Building Trust. Creating Opportunities.</strong><br>
+                Your Trusted Partner for Growth and Success across Wealth &amp; Fixed-Return Investments, Digital Payments, Real Estate, and Enterprise Services.
               </p>
               <div class="ep-social-row" aria-label="Social Media Links">
                 <a href="https://linkedin.com" target="_blank" rel="noopener" class="ep-social-btn" aria-label="LinkedIn">
@@ -99,27 +107,27 @@
                 <li><a href="/">Home</a></li>
                 <li><a href="/about">About Ekta Pay</a></li>
                 <li><a href="/services">Our Services</a></li>
-                <li><a href="/platform">Ekta Pay Digital App</a></li>
+                <li><a href="/platform">Digital App</a></li>
                 <li><a href="/contact">Contact Us</a></li>
               </ul>
             </div>
 
             <div>
-              <h4>Solutions</h4>
+              <h4>Verticals</h4>
               <ul>
-                <li><a href="/services#consultancy">Business Consultancy</a></li>
+                <li><a href="/services#consultancy">Investment &amp; Business Consultancy</a></li>
                 <li><a href="/services#realestate">Real Estate Services</a></li>
                 <li><a href="/services#project">Project Management</a></li>
                 <li><a href="/services#manpower">Labour &amp; Manpower</a></li>
-                <li><a href="/app">Recharges, Bills &amp; Investments</a></li>
+                <li><a href="/app">Recharges, Bills &amp; Fixed Returns</a></li>
               </ul>
             </div>
 
             <div>
-              <h4>Contact Info</h4>
+              <h4>Corporate Office</h4>
               <ul>
-                <li><strong>Ekta Pay Corporate Office</strong></li>
-                <li>India Business Center • Registered Office</li>
+                <li><strong>Ekta Pay Private Limited</strong></li>
+                <li>Corporate Business Tower, India</li>
                 <li>Phone: <a href="tel:+919876548808">+91 98765 48808</a></li>
                 <li>Email: <a href="mailto:support@champwars.com">support@champwars.com</a></li>
                 <li>Web: <a href="https://champwars.com">https://champwars.com</a></li>
@@ -127,7 +135,7 @@
             </div>
           </div>
           <div class="ep-footer-bottom">
-            <span>© ${new Date().getFullYear()} Ekta Pay. All rights reserved.</span>
+            <span>© ${new Date().getFullYear()} Ekta Pay Private Limited. All rights reserved.</span>
             <span>Integrity • Transparency • Trust • Quality • Commitment</span>
           </div>
         </div>
