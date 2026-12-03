@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact Us — Ekta Pay | Your Trusted Partner for Growth and Success</title>
+  <meta name="description" content="Contact Ekta Pay for Business Consultancy, Real Estate Services, Project Management, Manpower, Corporate Support, and Digital Payment solutions.">
+  <link rel="canonical" href="https://champwars.com/contact">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/website-theme.css">
+</head>
+<body>
+  <div id="epSiteHeader"></div>
+
+  <section class="ep-page-hero">
+    <div class="ep-container">
+      <div class="ep-kicker" style="color:#FF8A65;">7. Contact Us</div>
+      <h1>Your Trusted Partner for Growth and Success</h1>
+      <p>Reach out to our team for enterprise consultancy, real estate, project management, manpower, or platform support.</p>
+    </div>
+  </section>
+
+  <section class="ep-section">
+    <div class="ep-container ep-grid-2" style="gap:36px;align-items:start;">
+      <div class="ep-card">
+        <div class="ep-kicker">Corporate Details</div>
+        <h2 style="font-family:var(--ep-font-heading);font-size:24px;margin:0 0 18px;">Ekta Pay</h2>
+        <div style="display:flex;flex-direction:column;gap:14px;font-size:15px;color:#334155;">
+          <div><strong>Company Name:</strong> Ekta Pay</div>
+          <div><strong>Office Address:</strong> Corporate Business Tower, India</div>
+          <div><strong>Contact Number:</strong> <a href="tel:+919876548808" style="color:#FF5722;font-weight:700;">+91 98765 48808</a></div>
+          <div><strong>Email:</strong> <a href="mailto:support@champwars.com" style="color:#FF5722;font-weight:700;">support@champwars.com</a></div>
+          <div><strong>Website:</strong> <a href="https://champwars.com" style="color:#FF5722;font-weight:700;">https://champwars.com</a></div>
+        </div>
+        <div style="margin-top:24px;padding-top:18px;border-top:1px solid #E2E8F0;">
+          <a href="/app" class="ep-btn ep-btn-primary">Login / Sign-up to Ekta Pay App →</a>
+        </div>
+      </div>
+
+      <div class="ep-card">
+        <div class="ep-kicker">Send an Inquiry</div>
+        <h3 style="font-size:22px;margin-bottom:16px;">How Can We Help Your Business?</h3>
+        <form id="epContactForm" style="display:flex;flex-direction:column;gap:14px;">
+          <div>
+            <label style="font-size:12px;font-weight:700;color:#475569;display:block;margin-bottom:5px;">Full Name</label>
+            <input type="text" required placeholder="Enter your name" style="width:100%;padding:11px 14px;border-radius:10px;border:1.5px solid #E2E8F0;font-size:14px;outline:none;">
+          </div>
+          <div>
+            <label style="font-size:12px;font-weight:700;color:#475569;display:block;margin-bottom:5px;">Phone / Email</label>
+            <input type="text" required placeholder="Enter phone or email" style="width:100%;padding:11px 14px;border-radius:10px;border:1.5px solid #E2E8F0;font-size:14px;outline:none;">
+          </div>
+          <div>
+            <label style="font-size:12px;font-weight:700;color:#475569;display:block;margin-bottom:5px;">Service Required</label>
+            <select style="width:100%;padding:11px 14px;border-radius:10px;border:1.5px solid #E2E8F0;font-size:14px;background:#FFFFFF;outline:none;">
+              <option>Business Consultancy</option>
+              <option>Real Estate Services</option>
+              <option>Project Management</option>
+              <option>Labour and Manpower Services</option>
+              <option>Corporate Support Services</option>
+              <option>Business Development</option>
+              <option>Ekta Pay Digital App / Partnership</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:12px;font-weight:700;color:#475569;display:block;margin-bottom:5px;">Message</label>
+            <textarea rows="3" required placeholder="Tell us about your requirements..." style="width:100%;padding:11px 14px;border-radius:10px;border:1.5px solid #E2E8F0;font-size:14px;outline:none;resize:vertical;"></textarea>
+          </div>
+          <button type="submit" class="ep-btn ep-btn-primary" style="width:100%;">Submit Inquiry</button>
+          <div id="epContactMsg" style="display:none;background:#ECFDF5;color:#047857;padding:10px 14px;border-radius:10px;font-size:13px;font-weight:700;">
+            Thank you! Your inquiry has been received by the Ekta Pay team.
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <div id="epSiteFooter"></div>
+  <script src="/assets/website-common.js"></script>
+  <script>
+    document.getElementById('epContactForm')?.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const msg = document.getElementById('epContactMsg');
+      if (msg) msg.style.display = 'block';
+      this.reset();
+    });
+  </script>
+</body>
+</html>

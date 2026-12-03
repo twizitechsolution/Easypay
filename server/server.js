@@ -4372,14 +4372,24 @@ async function requestHandler(req, res) {
     return;
   }
 
-  // Static File Serving & SPA Fallback
-  let filePath = path.join(PUBLIC_DIR, url === '/' ? 'app.html' : url);
-  if (url === '/admin') {
+  // Static File Serving & Multi-Page Website / App Routing
+  let filePath = path.join(PUBLIC_DIR, url);
+  if (url === '/' || url === '/home') {
+    filePath = path.join(PUBLIC_DIR, 'website.html');
+  } else if (url === '/about' || url === '/about-us') {
+    filePath = path.join(PUBLIC_DIR, 'about.html');
+  } else if (url === '/services') {
+    filePath = path.join(PUBLIC_DIR, 'services.html');
+  } else if (url === '/platform') {
+    filePath = path.join(PUBLIC_DIR, 'platform.html');
+  } else if (url === '/contact' || url === '/contact-us') {
+    filePath = path.join(PUBLIC_DIR, 'contact.html');
+  } else if (url === '/admin') {
     filePath = path.join(PUBLIC_DIR, 'admin.html');
   } else if (url === '/app' || url === '/mobile' || ['/giftcards', '/bonds', '/shopping', '/profile', '/passbook', '/auth', '/login', '/splash', '/otp', '/help'].includes(url)) {
     filePath = path.join(PUBLIC_DIR, 'app.html');
   } else if (url === '/landing') {
-    filePath = path.join(PUBLIC_DIR, 'index.html');
+    filePath = path.join(PUBLIC_DIR, 'website.html');
   }
 
   const mimeTypes = {
