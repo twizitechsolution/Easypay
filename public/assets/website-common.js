@@ -22,11 +22,7 @@
       <header class="ep-nav-wrap">
         <div class="ep-container ep-nav">
           <a href="/" class="ep-brand" aria-label="Ekta Pay Private Limited Home">
-            ${logoSvg}
-            <span style="display:flex;flex-direction:column;line-height:1.05;">
-              <span>Ekta <span style="color:#FF5722;">Pay</span></span>
-              <span style="font-size:9.5px;font-weight:700;color:#64748B;letter-spacing:0.6px;text-transform:uppercase;">Private Limited</span>
-            </span>
+            <img src="/images/ektapay_logo.png?v=68" alt="Ekta Pay — Invest • Transact • Grow" class="ep-logo-img">
           </a>
 
           <nav class="ep-nav-links" aria-label="Primary Navigation">
@@ -71,12 +67,8 @@
         <div class="ep-container">
           <div class="ep-footer-grid">
             <div>
-              <a href="/" class="ep-brand" style="color:#FFFFFF; margin-bottom:14px;">
-                ${logoSvg}
-                <span style="display:flex;flex-direction:column;line-height:1.05;">
-                  <span>Ekta <span style="color:#FF7043;">Pay</span></span>
-                  <span style="font-size:9.5px;font-weight:700;color:#94A3B8;letter-spacing:0.6px;text-transform:uppercase;">Private Limited</span>
-                </span>
+              <a href="/" class="ep-footer-logo-wrap" aria-label="Ekta Pay Private Limited Home">
+                <img src="/images/ektapay_logo.png?v=68" alt="Ekta Pay — Invest • Transact • Grow" class="ep-logo-img" style="height:38px;">
               </a>
               <p style="font-size:14px; color:#94A3B8; margin:0 0 12px; max-width:310px;">
                 <strong style="color:#FFFFFF;">Building Trust. Creating Opportunities.</strong><br>
