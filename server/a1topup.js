@@ -330,10 +330,11 @@ function getBaseUrl(mode) {
     : 'https://business.a1topup.com/recharge';
 }
 
-function buildAuthParams({ username, pwd }) {
+function buildAuthParams({ username, pwd, token }) {
   const p = {};
   if (username) p.username = username;
   if (pwd) p.pwd = pwd;
+  if (token) p.token = token;
   return p;
 }
 
@@ -365,7 +366,7 @@ async function executeRecharge({ username, pwd, token, mode, operatorcode, numbe
 
   const base = getBaseUrl(mode || 'live');
   const params = new URLSearchParams({
-    ...buildAuthParams({ username, pwd }),
+    ...buildAuthParams({ username, pwd, token }),
     operatorcode: String(operatorcode || 'RC'),
     number: String(number),
     amount: String(amount),
@@ -376,7 +377,7 @@ async function executeRecharge({ username, pwd, token, mode, operatorcode, numbe
   if (value1) params.set('value1', String(value1));
 
   const headers = { 'Accept': 'application/json' };
-  if (hasTokenAuth && !hasUserAuth) {
+  if (hasTokenAuth) {
     headers['Authorization'] = `Bearer ${token}`;
   }
 
@@ -425,12 +426,12 @@ async function checkStatus({ username, pwd, token, mode, orderid }) {
   }
   const base = getBaseUrl(mode || 'live');
   const params = new URLSearchParams({
-    ...buildAuthParams({ username, pwd }),
+    ...buildAuthParams({ username, pwd, token }),
     orderid: String(orderid),
     format: 'json'
   });
   const headers = { 'Accept': 'application/json' };
-  if (token && !username) headers['Authorization'] = `Bearer ${token}`;
+  if (token) headers['Authorization'] = `Bearer ${token}`;
   const res = await fetch(`${base}/status?${params.toString()}`, { headers });
   const text = await res.text();
   try { return JSON.parse(text); } catch { return { status: 'Pending', raw: text, orderid }; }
@@ -441,8 +442,9 @@ async function getBalance({ username, pwd, token, mode }) {
     return { simulated: true, balance: '10000.00', message: 'Set A1Topup Username & Password in Admin Settings' };
   }
   const base = getBaseUrl(mode || 'live');
-  const params = new URLSearchParams(buildAuthParams({ username, pwd }));
+  const params = new URLSearchParams(buildAuthParams({ username, pwd, token }));
   const headers = { 'Accept': 'application/json' };
+  if (token) headers['Authorization'] = `Bearer ${token}`;
   if (token && !username) headers['Authorization'] = `Bearer ${token}`;
   const res = await fetch(`${base}/balance?${params.toString()}`, { headers });
   const text = await res.text();

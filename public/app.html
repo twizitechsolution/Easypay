@@ -11900,6 +11900,114 @@
     let activeRcgPlans = [];
     let activeRcgPlanCategory = 'All';
     let activeRcgOperators = [];
+    let activeRcgCircles = [];
+    let activeRcgPickerMode = 'operator';
+
+    function syncRcgTriggerLabels() {
+      const opSel = document.getElementById('rcgOperatorSelect');
+      const cirSel = document.getElementById('rcgCircleSelect');
+      const opTxt = document.getElementById('rcgOpTriggerText');
+      const opBadge = document.getElementById('rcgOpTriggerBadge');
+      const cirTxt = document.getElementById('rcgCircleTriggerText');
+      if (opSel && opTxt) {
+        const code = opSel.value;
+        const opObj = (activeRcgOperators || []).find(o => o.code === code);
+        const label = opObj ? opObj.name : (opSel.options[opSel.selectedIndex]?.text || 'Select Operator');
+        opTxt.innerText = label;
+        if (opBadge) {
+          opBadge.style.background = (opObj && opObj.color) ? opObj.color : '#FF5722';
+          opBadge.innerText = ((opObj && opObj.short) ? opObj.short : label).slice(0, 2).toUpperCase();
+        }
+      }
+      if (cirSel && cirTxt) {
+        const label = cirSel.options[cirSel.selectedIndex]?.text || 'Select State';
+        cirTxt.innerText = label;
+      }
+    }
+
+    function openRcgPickerModal(mode) {
+      activeRcgPickerMode = mode || 'operator';
+      const modal = document.getElementById('rcgPickerModal');
+      const title = document.getElementById('rcgPickerTitle');
+      const sub = document.getElementById('rcgPickerSubtitle');
+      const search = document.getElementById('rcgPickerSearchInput');
+      if (title) title.innerText = activeRcgPickerMode === 'circle' ? 'Select State / Telecom Circle' : ('Select ' + activeRcgService + ' Biller');
+      if (sub) sub.innerText = activeRcgPickerMode === 'circle' ? 'Choose your SIM circle for accurate plans' : 'Instant operator & biller selection';
+      if (search) {
+        search.value = '';
+        search.placeholder = activeRcgPickerMode === 'circle' ? 'Search state or circle...' : 'Search operator or biller...';
+      }
+      renderRcgPickerList('');
+      if (modal) modal.style.display = 'flex';
+    }
+
+    function closeRcgPickerModal() {
+      const modal = document.getElementById('rcgPickerModal');
+      if (modal) modal.style.display = 'none';
+    }
+
+    function renderRcgPickerList(query) {
+      const wrap = document.getElementById('rcgPickerList');
+      if (!wrap) return;
+      const q = String(query || '').trim().toLowerCase();
+      if (activeRcgPickerMode === 'circle') {
+        const cur = document.getElementById('rcgCircleSelect')?.value || '';
+        const list = (activeRcgCircles || []).filter(c => !q || c.name.toLowerCase().includes(q));
+        if (!list.length) {
+          wrap.innerHTML = '<div style="text-align:center; padding:18px; color:#64748B; font-size:12.5px;">No matching state found</div>';
+          return;
+        }
+        wrap.innerHTML = list.map(c => {
+          const sel = String(c.code) === String(cur);
+          return `
+            <button type="button" onclick="selectRcgPickerValue('circle', '${c.code}')" style="width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 11px 13px; border-radius: 14px; border: 1.5px solid ${sel ? '#FF5722' : '#E2E8F0'}; background: ${sel ? '#FFF7ED' : '#FFFFFF'}; cursor: pointer; text-align: left;">
+              <span style="display: flex; align-items: center; gap: 10px;">
+                <span style="width: 32px; height: 32px; border-radius: 50%; background: ${sel ? '#FF5722' : '#F1F5F9'}; color: ${sel ? '#FFFFFF' : '#475569'}; display: inline-flex; align-items: center; justify-content: center; font-size: 13px;"><i class="fa-solid fa-location-dot"></i></span>
+                <span style="font-size: 13.5px; font-weight: 800; color: #0F172A;">${c.name}</span>
+              </span>
+              ${sel ? '<i class="fa-solid fa-circle-check" style="color: #FF5722; font-size: 16px;"></i>' : '<i class="fa-solid fa-chevron-right" style="color: #CBD5E1; font-size: 12px;"></i>'}
+            </button>
+          `;
+        }).join('');
+      } else {
+        const cur = document.getElementById('rcgOperatorSelect')?.value || '';
+        const list = (activeRcgOperators || []).filter(o => !q || o.name.toLowerCase().includes(q) || (o.short || '').toLowerCase().includes(q));
+        if (!list.length) {
+          wrap.innerHTML = '<div style="text-align:center; padding:18px; color:#64748B; font-size:12.5px;">No matching operator found</div>';
+          return;
+        }
+        wrap.innerHTML = list.map(o => {
+          const sel = String(o.code) === String(cur);
+          const abbr = (o.short || o.name || 'OP').slice(0, 2).toUpperCase();
+          return `
+            <button type="button" onclick="selectRcgPickerValue('operator', '${o.code}')" style="width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 11px 13px; border-radius: 14px; border: 1.5px solid ${sel ? '#FF5722' : '#E2E8F0'}; background: ${sel ? '#FFF7ED' : '#FFFFFF'}; cursor: pointer; text-align: left;">
+              <span style="display: flex; align-items: center; gap: 10px;">
+                <span style="width: 34px; height: 34px; border-radius: 50%; background: ${o.color || '#FF5722'}; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 900;">${abbr}</span>
+                <span>
+                  <div style="font-size: 13.5px; font-weight: 800; color: #0F172A;">${o.name}</div>
+                  <div style="font-size: 10.5px; font-weight: 600; color: #64748B;">Code: ${o.code} • Instant Bharat Connect</div>
+                </span>
+              </span>
+              ${sel ? '<i class="fa-solid fa-circle-check" style="color: #FF5722; font-size: 16px;"></i>' : '<i class="fa-solid fa-chevron-right" style="color: #CBD5E1; font-size: 12px;"></i>'}
+            </button>
+          `;
+        }).join('');
+      }
+    }
+
+    function selectRcgPickerValue(mode, val) {
+      if (mode === 'circle') {
+        const cirSel = document.getElementById('rcgCircleSelect');
+        if (cirSel) cirSel.value = val;
+        syncRcgTriggerLabels();
+      } else {
+        const opSel = document.getElementById('rcgOperatorSelect');
+        if (opSel) opSel.value = val;
+        syncRcgTriggerLabels();
+        onRechargeOperatorChanged();
+      }
+      closeRcgPickerModal();
+    }
     let rcgLookupSeq = 0;
 
     async function openRechargeModal(serviceName) {
@@ -11922,6 +12030,8 @@
       const inp = document.getElementById('rcgNumberInput');
       const amtInp = document.getElementById('rcgAmountInput');
 
+      const selGrid = document.getElementById('rcgSelectorsGrid');
+      if (selGrid) selGrid.style.gridTemplateColumns = isMobile ? '1fr 1fr' : '1fr';
       if (plansSec) plansSec.style.display = isMobile ? 'block' : 'none';
       if (circleWrap) circleWrap.style.display = isMobile ? 'block' : 'none';
       if (val1Wrap) val1Wrap.style.display = 'none';
@@ -11967,9 +12077,11 @@
         if (opSel && activeRcgOperators.length) {
           opSel.innerHTML = activeRcgOperators.map(o => '<option value="' + o.code + '">' + o.name + '</option>').join('');
         }
-        if (cirSel && Array.isArray(data.circles)) {
-          cirSel.innerHTML = data.circles.map(c => '<option value="' + c.code + '">' + c.name + '</option>').join('');
+        activeRcgCircles = Array.isArray(data.circles) ? data.circles : [];
+        if (cirSel && activeRcgCircles.length) {
+          cirSel.innerHTML = activeRcgCircles.map(c => '<option value="' + c.code + '">' + c.name + '</option>').join('');
         }
+        syncRcgTriggerLabels();
         updateValue1FieldForOperator();
         if (isMobile && inp && inp.value.replace(/\D/g, '').length >= 4) {
           await onRechargeNumberInput(inp.value);
@@ -12022,6 +12134,7 @@
               cirSel.value = String(data.circleCode);
             }
           }
+          syncRcgTriggerLabels();
           const tagEl = document.getElementById('rcgPlansOperatorTag');
           if (tagEl) tagEl.innerText = data.operatorName + ' Plans';
           activeRcgPlans = data.plans || [];
@@ -12214,6 +12327,9 @@
             if (utrEl) utrEl.innerText = data.opid || data.orderid;
             if (dtEl) dtEl.innerText = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
             openModal('securityPinModal');
+            if (data.status === 'Pending' && data.orderid) {
+              pollPendingRechargeStatus(data.orderid, uid, payload.amount);
+            }
           } else {
             showToast(data.error || 'Recharge failed and refunded to wallet');
           }
@@ -12221,6 +12337,23 @@
           showToast('Network error processing recharge');
         }
       });
+    }
+
+    async function pollPendingRechargeStatus(orderid, uid, amt) {
+      for (let i = 0; i < 3; i++) {
+        await new Promise(r => setTimeout(r, 5000));
+        try {
+          const r = await fetch((typeof API_BASE !== 'undefined' ? API_BASE : '') + '/api/recharge/status?orderid=' + encodeURIComponent(orderid));
+          const st = await r.json();
+          const up = String(st.status || '').toUpperCase();
+          if (up === 'SUCCESS' || up === 'FAILURE' || up === 'FAILED') {
+            if (up === 'FAILURE' || up === 'FAILED') {
+              showToast('Recharge failed on operator — ₹' + amt + ' refunded to wallet');
+            }
+            break;
+          }
+        } catch (e) {}
+      }
     }
 
     function executeRechargeViaPin() {
@@ -19026,15 +19159,29 @@
           <button type="button" onclick="const i=document.getElementById('rcgNumberInput'); if(i){i.value=''; onRechargeNumberInput('');}" style="background: #FFF3E0; color: #FF5722; border: none; border-radius: 8px; padding: 4px 8px; font-size: 11px; font-weight: 800; cursor: pointer;">Clear</button>
         </div>
 
-        <!-- Operator & Circle Selectors (Auto-updates on Mobile Number Change) -->
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px;">
+        <!-- Professional Custom Operator & Circle Picker Triggers -->
+        <div id="rcgSelectorsGrid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px;">
           <div>
-            <label style="font-size: 10px; font-weight: 800; color: #64748B; display: block; margin-bottom: 4px;">OPERATOR / BILLER</label>
-            <select id="rcgOperatorSelect" onchange="onRechargeOperatorChanged()" style="width: 100%; padding: 9px 10px; border-radius: 10px; border: 1.5px solid #E2E8F0; background: #FFFFFF; font-size: 12.5px; font-weight: 800; color: #0F172A; outline: none;"></select>
+            <label style="font-size: 10px; font-weight: 800; color: #64748B; display: block; margin-bottom: 5px; letter-spacing: 0.3px;">OPERATOR / BILLER</label>
+            <select id="rcgOperatorSelect" onchange="onRechargeOperatorChanged()" style="display: none;"></select>
+            <button type="button" id="rcgOperatorTrigger" onclick="openRcgPickerModal('operator')" style="width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 11px; border-radius: 13px; border: 1.5px solid #E2E8F0; background: #F8FAFC; cursor: pointer; text-align: left; transition: all 0.15s; box-shadow: 0 2px 6px rgba(15,23,42,0.03);">
+              <span style="display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1;">
+                <span id="rcgOpTriggerBadge" style="width: 24px; height: 24px; border-radius: 50%; background: #0A2885; color: #FFFFFF; font-size: 10px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;">J</span>
+                <span id="rcgOpTriggerText" style="font-size: 12.5px; font-weight: 800; color: #0F172A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Select Operator</span>
+              </span>
+              <i class="fa-solid fa-chevron-down" style="font-size: 11px; color: #64748B; flex-shrink: 0;"></i>
+            </button>
           </div>
           <div id="rcgCircleWrap">
-            <label style="font-size: 10px; font-weight: 800; color: #64748B; display: block; margin-bottom: 4px;">STATE / CIRCLE</label>
-            <select id="rcgCircleSelect" style="width: 100%; padding: 9px 10px; border-radius: 10px; border: 1.5px solid #E2E8F0; background: #FFFFFF; font-size: 12.5px; font-weight: 800; color: #0F172A; outline: none;"></select>
+            <label style="font-size: 10px; font-weight: 800; color: #64748B; display: block; margin-bottom: 5px; letter-spacing: 0.3px;">STATE / CIRCLE</label>
+            <select id="rcgCircleSelect" style="display: none;"></select>
+            <button type="button" id="rcgCircleTrigger" onclick="openRcgPickerModal('circle')" style="width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 11px; border-radius: 13px; border: 1.5px solid #E2E8F0; background: #F8FAFC; cursor: pointer; text-align: left; transition: all 0.15s; box-shadow: 0 2px 6px rgba(15,23,42,0.03);">
+              <span style="display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1;">
+                <span style="width: 24px; height: 24px; border-radius: 50%; background: #FFF3E0; color: #FF5722; font-size: 11px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;"><i class="fa-solid fa-location-dot"></i></span>
+                <span id="rcgCircleTriggerText" style="font-size: 12.5px; font-weight: 800; color: #0F172A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Select State</span>
+              </span>
+              <i class="fa-solid fa-chevron-down" style="font-size: 11px; color: #64748B; flex-shrink: 0;"></i>
+            </button>
           </div>
         </div>
         <div id="rcgValue1Wrap" style="display: none; margin-top: 10px;">
@@ -19082,6 +19229,27 @@
         <i class="fa-solid fa-shield-halved"></i>
         <span id="rcgProceedBtnText">Proceed to Pay ₹299</span>
       </button>
+    </div>
+  </div>
+
+  <!-- Professional Searchable Bottom-Sheet Picker for Operators, Billers & States -->
+  <div id="rcgPickerModal" onclick="if(event.target===this) closeRcgPickerModal()" style="display: none; position: fixed; inset: 0; z-index: 20040; background: rgba(15,23,42,0.55); backdrop-filter: blur(4px); align-items: flex-end; justify-content: center;">
+    <div style="width: 100%; max-width: 480px; background: #FFFFFF; border-radius: 24px 24px 0 0; padding: 12px 16px 22px; max-height: 78vh; display: flex; flex-direction: column; box-shadow: 0 -10px 35px rgba(15,23,42,0.2);">
+      <div style="width: 40px; height: 4px; border-radius: 999px; background: #CBD5E1; margin: 0 auto 12px;"></div>
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+        <div>
+          <div id="rcgPickerTitle" style="font-family: var(--font-heading); font-size: 16px; font-weight: 900; color: #0F172A;">Select Operator</div>
+          <div id="rcgPickerSubtitle" style="font-size: 11px; color: #64748B; font-weight: 600;">Choose from verified providers</div>
+        </div>
+        <button type="button" onclick="closeRcgPickerModal()" style="width: 32px; height: 32px; border-radius: 50%; border: none; background: #F1F5F9; color: #475569; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 14px;">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div style="display: flex; align-items: center; gap: 8px; background: #F8FAFC; border: 1.5px solid #E2E8F0; border-radius: 12px; padding: 9px 12px; margin-bottom: 12px;">
+        <i class="fa-solid fa-magnifying-glass" style="color: #94A3B8; font-size: 13px;"></i>
+        <input type="text" id="rcgPickerSearchInput" oninput="renderRcgPickerList(this.value)" placeholder="Search operator or state..." style="border: none; outline: none; background: transparent; width: 100%; font-size: 13px; font-weight: 700; color: #0F172A;">
+      </div>
+      <div id="rcgPickerList" style="overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 2px;"></div>
     </div>
   </div>
 </body>
