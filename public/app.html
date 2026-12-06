@@ -2743,27 +2743,43 @@
     /* Toast Notification */
     .toast-box {
       position: fixed;
-      bottom: 80px;
+      top: 18px;
       left: 50%;
-      transform: translateX(-50%) translateY(50px);
-      background: rgba(15, 23, 42, 0.95);
-      color: #FFFFFF;
-      padding: 10px 20px;
-      border-radius: var(--radius-pill);
+      transform: translateX(-50%) translateY(-90px);
+      background: #FFFFFF;
+      color: #0F172A;
+      border: 1.5px solid #E2E8F0;
+      padding: 11px 18px;
+      border-radius: 16px;
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 700;
       display: flex;
       align-items: center;
-      gap: 8px;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+      gap: 10px;
+      max-width: calc(100% - 32px);
+      width: max-content;
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.14);
       z-index: 99999;
       opacity: 0;
-      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
       pointer-events: none;
     }
     .toast-box.show {
       transform: translateX(-50%) translateY(0);
       opacity: 1;
+    }
+    @keyframes epPinShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+    .ep-pin-shake {
+      animation: epPinShake 0.42s ease-in-out;
+    }
+    .ep-phone-input-wrap {
+      gap: 12px !important;
     }
 
     /* History & Passbook Items */
@@ -4831,18 +4847,18 @@
 
       <div class="ep-auth-heading-box">
         <div class="ep-auth-title">Get started with<br><span>EasyPay</span>!</div>
-        <div class="ep-auth-subtitle">Fast simple & secure way to pay 😎</div>
+        <div class="ep-auth-subtitle">Fast, simple &amp; secure way to pay <i class="fa-solid fa-shield-halved" style="color:#FF5722; margin-left:4px;"></i></div>
       </div>
 
       <div class="ep-auth-card">
         <label class="ep-input-label">Enter Mobile Number</label>
-        <div class="ep-phone-input-wrap" id="epPhoneWrap">
-          <button type="button" id="epLoginCountryBtn" onclick="openCountryCodePicker('login')" style="display:inline-flex; align-items:center; gap:6px; padding:6px 10px; border-radius:10px; border:1px solid #E2E8F0; background:#F8FAFC; cursor:pointer; flex-shrink:0;">
-            <img id="epLoginCountryFlag" src="https://flagcdn.com/w40/in.png" alt="IN" style="width:20px; height:14px; object-fit:cover; border-radius:2px;">
-            <span id="epLoginCountryCode" style="font-weight:800; font-size:13.5px; color:#0F172A;">+91</span>
+        <div class="ep-phone-input-wrap" id="epPhoneWrap" style="display:flex; align-items:center; gap:12px;">
+          <button type="button" id="epLoginCountryBtn" onclick="openCountryCodePicker('login')" style="display:inline-flex; align-items:center; gap:5px; padding:5px 8px; border-radius:9px; border:1px solid #E2E8F0; background:#F8FAFC; cursor:pointer; flex-shrink:0;">
+            <img id="epLoginCountryFlag" src="https://flagcdn.com/w40/in.png" alt="IN" style="width:18px; height:13px; object-fit:cover; border-radius:2px;">
+            <span id="epLoginCountryCode" style="font-weight:800; font-size:13px; color:#0F172A;">+91</span>
             <i class="fa-solid fa-chevron-down" style="font-size:9px; color:#64748B;"></i>
           </button>
-          <input type="tel" id="epMobileInput" class="ep-phone-field" maxlength="15" placeholder="7013893165" value="" oninput="handleMobileInput(this)">
+          <input type="tel" id="epMobileInput" class="ep-phone-field" maxlength="15" placeholder="9898989898" value="" oninput="handleMobileInput(this)" style="padding-left:2px;">
         </div>
         <button id="epGetOtpBtn" class="ep-auth-btn disabled" onclick="executeGetOtp('login')">
           Get OTP
@@ -4852,11 +4868,12 @@
         </div>
       </div>
 
-      <div class="ep-did-you-know-card">
+      <div class="ep-did-you-know-card" id="epLoginDykCard">
         <div class="ep-dyk-title">Did You Know?</div>
-        <div class="ep-dyk-desc">EasyPay is proudly trusted by millions, built for Bharat! 🇮🇳</div>
-        <div class="ep-carousel-dots-row">
+        <div class="ep-dyk-desc" id="epLoginDykText">Trusted by millions across India for instant UPI, recharges &amp; fixed-return wealth.</div>
+        <div class="ep-carousel-dots-row" id="epLoginDykDots">
           <div class="ep-dot-pill active"></div>
+          <div class="ep-dot-pill"></div>
           <div class="ep-dot-pill"></div>
         </div>
       </div>
@@ -4990,7 +5007,7 @@
 
       <div class="ep-auth-heading-box">
         <div class="ep-auth-title">Verify your<br><span>Mobile Number</span></div>
-        <div class="ep-auth-subtitle">To enjoy services securely 🔒</div>
+        <div class="ep-auth-subtitle">To enjoy services securely <i class="fa-solid fa-lock" style="color:#FF5722; margin-left:4px;"></i></div>
       </div>
 
       <div class="ep-auth-card">
@@ -5018,12 +5035,13 @@
         </div>
       </div>
 
-      <div class="ep-did-you-know-card">
+      <div class="ep-did-you-know-card" id="epOtpDykCard">
         <div class="ep-dyk-title">Did You Know?</div>
-        <div class="ep-dyk-desc">EasyPay offers the fastest QR scan in the industry for seamless and lightspeed payments ! ⚡</div>
-        <div class="ep-carousel-dots-row">
-          <div class="ep-dot-pill"></div>
+        <div class="ep-dyk-desc" id="epOtpDykText">Every transaction is secured with 4-digit PIN protection and instant ledger verification.</div>
+        <div class="ep-carousel-dots-row" id="epOtpDykDots">
           <div class="ep-dot-pill active"></div>
+          <div class="ep-dot-pill"></div>
+          <div class="ep-dot-pill"></div>
         </div>
       </div>
     </div>
@@ -5334,7 +5352,7 @@
           <!-- 3. Today's Top Deals (Screenshot 2) -->
           <div class="gift-section-title">Today's Top Deals</div>
           <div class="deals-carousel-wrap">
-            <div class="deals-carousel-track">
+            <div class="deals-carousel-track" id="todaysTopDealsTrack">
               <!-- Deal 1: Roblox -->
               <div class="deal-card-hero deal-roblox" onclick="openBrandPurchaseModalById('roblox')">
                 <div class="deal-brand-logo-text">ROBLOX</div>
@@ -5599,9 +5617,17 @@
             </div>
           </div>
 
-          <!-- 2. Price Point Chips (Screenshot 1) -->
-          <div class="price-chips-scroll-wrap" id="purchasePriceChipsWrap">
-            <!-- Dynamically populated e.g. ₹50, ₹100, ₹500, ₹1,000, ₹2,000, ₹5,000 -->
+          <!-- 2. Price Point Chips -->
+          <div class="price-chips-scroll-wrap" id="purchasePriceChipsWrap"></div>
+
+          <!-- 2B. Quantity Selector (Paytm Reference Style) -->
+          <div style="display:flex; align-items:center; justify-content:space-between; background:#F8FAFC; border:1.5px solid #E2E8F0; border-radius:14px; padding:10px 14px; margin-bottom:12px;">
+            <span style="font-size:13px; font-weight:700; color:#334155;">Select quantity of gift card</span>
+            <div style="display:flex; align-items:center; gap:12px;">
+              <button type="button" onclick="updatePurchaseQty(-1)" style="width:30px; height:30px; border-radius:50%; border:1.5px solid #CBD5E1; background:#FFFFFF; color:#0F172A; font-weight:900; font-size:16px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center;">-</button>
+              <span id="purchaseQtyDisplay" style="font-size:15px; font-weight:900; color:#0F172A; min-width:18px; text-align:center;">1</span>
+              <button type="button" onclick="updatePurchaseQty(1)" style="width:30px; height:30px; border-radius:50%; border:1.5px solid #FF5722; background:#FFF3EE; color:#FF5722; font-weight:900; font-size:16px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center;">+</button>
+            </div>
           </div>
 
           <!-- 3. Instant Discount Auto-Applied (No Coupon Needed - Screenshot 5) -->
@@ -7404,7 +7430,9 @@
 
   <!-- Toast Notification Box -->
   <div class="toast-box" id="toastBox">
-    <i class="fa-solid fa-circle-check" style="color: #34D399;"></i>
+    <span id="toastIconBadge" style="width:24px; height:24px; border-radius:50%; background:#ECFDF5; color:#059669; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;">
+      <i class="fa-solid fa-check" id="toastIconGlyph" style="font-size:12px;"></i>
+    </span>
     <span id="toastMessage">Success</span>
   </div>
 
@@ -9940,6 +9968,34 @@
         homeList.innerHTML = cards.slice(0, 4).map(c => renderBrandItem(c)).join('');
       }
 
+      // 0A. Render Daily Rotating Today's Top Deals Carousel with Brand Colors
+      const dealsTrack = document.getElementById('todaysTopDealsTrack');
+      if (dealsTrack && cards.length > 0) {
+        const now = new Date();
+        const dayOfYear = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 86400000);
+        const topPool = cards.filter(c => Number(c.cashbackRate || c.saveRate || 0) >= 4);
+        const pool = topPool.length >= 4 ? topPool : cards;
+        const startIdx = (dayOfYear * 2) % pool.length;
+        const dailyDeals = [];
+        for (let i = 0; i < Math.min(6, pool.length); i++) {
+          dailyDeals.push(pool[(startIdx + i) % pool.length]);
+        }
+        dealsTrack.innerHTML = dailyDeals.map(d => {
+          const grad = getBrandThemeGradient(d);
+          const pct = d.saveRate || d.cashbackRate || 4;
+          return `
+            <div class="deal-card-hero" style="background:${grad}; min-width:248px; flex-shrink:0;" onclick="openBrandPurchaseModalById('${d.id}')">
+              <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+                <img src="${d.logo}" alt="${d.name}" style="width:36px; height:36px; object-fit:contain; background:#FFFFFF; border-radius:9px; padding:3px;" onerror="handleBrandLogoError(this, this.alt)">
+                <div class="deal-brand-logo-text" style="font-size:15px;">${d.name}</div>
+              </div>
+              <span class="deal-save-pill">Save ${pct}%</span>
+            </div>
+          `;
+        }).join('');
+        initDealsAutoCarousel();
+      }
+
       // 0. Render Home Page Gift Cards & Deals 4x2 Grid with real brand images
       const homeDealsGrid = document.getElementById('homeGiftCardsDealsGrid');
       if (homeDealsGrid) {
@@ -10689,10 +10745,14 @@
       const headerTitle = document.getElementById('purchasePageBrandTitle');
       if (headerTitle) headerTitle.innerText = card.name + ' Gift Voucher';
 
-      // Update Hero Card
+      selectedPurchaseQty = 1;
+      const qtyEl = document.getElementById('purchaseQtyDisplay');
+      if (qtyEl) qtyEl.innerText = '1';
+
+      // Update Hero Card with Dynamic Brand Color Gradient
       const heroCard = document.getElementById('purchaseHeroCardGradient');
       if (heroCard) {
-        heroCard.style.background = 'linear-gradient(135deg, #FF5722 0%, #FF7043 100%)';
+        heroCard.style.background = getBrandThemeGradient(card);
       }
       const heroBrandName = document.getElementById('purchaseHeroBrandName');
       if (heroBrandName) heroBrandName.innerText = card.name;
@@ -10765,8 +10825,39 @@
     }
 
     
+    let selectedPurchaseQty = 1;
+
+    function getBrandThemeGradient(card) {
+      const n = String((card && (card.name || card.id)) || '').toLowerCase();
+      if (n.includes('tanishq')) return 'linear-gradient(135deg, #1E3A8A 0%, #1D4ED8 100%)';
+      if (n.includes('bata')) return 'linear-gradient(135deg, #B91C1C 0%, #EF4444 100%)';
+      if (n.includes('flipkart')) return 'linear-gradient(135deg, #1D4ED8 0%, #2874F0 100%)';
+      if (n.includes('amazon')) return 'linear-gradient(135deg, #1E293B 0%, #0F172A 100%)';
+      if (n.includes('domino')) return 'linear-gradient(135deg, #006491 0%, #0284C7 100%)';
+      if (n.includes('zomato')) return 'linear-gradient(135deg, #E23744 0%, #B91C1C 100%)';
+      if (n.includes('swiggy')) return 'linear-gradient(135deg, #FC8019 0%, #EA580C 100%)';
+      if (n.includes('myntra')) return 'linear-gradient(135deg, #DB2777 0%, #EC4899 100%)';
+      if (n.includes('starbucks') || n.includes('bigbasket')) return 'linear-gradient(135deg, #047857 0%, #059669 100%)';
+      if (n.includes('bookmyshow') || n.includes('kfc')) return 'linear-gradient(135deg, #DC2626 0%, #991B1B 100%)';
+      if (n.includes('roblox') || n.includes('uber') || n.includes('apple')) return 'linear-gradient(135deg, #0F172A 0%, #334155 100%)';
+      if (n.includes('nykaa')) return 'linear-gradient(135deg, #BE185D 0%, #EC4899 100%)';
+      if (card && card.bgColor && !String(card.bgColor).toLowerCase().includes('fff')) {
+        return `linear-gradient(135deg, ${card.bgColor} 0%, #0F172A 135%)`;
+      }
+      return 'linear-gradient(135deg, #FF5722 0%, #FF7043 100%)';
+    }
+
+    function updatePurchaseQty(delta) {
+      selectedPurchaseQty = Math.max(1, Math.min(10, (selectedPurchaseQty || 1) + delta));
+      const qtyEl = document.getElementById('purchaseQtyDisplay');
+      if (qtyEl) qtyEl.innerText = String(selectedPurchaseQty);
+      recalculatePurchaseDiscount(selectedPurchaseValue);
+    }
+
     function recalculatePurchaseDiscount(faceValue) {
-      const val = parseFloat(faceValue || selectedPurchaseValue || 100);
+      const unitVal = parseFloat(faceValue || selectedPurchaseValue || 100);
+      const qty = selectedPurchaseQty || 1;
+      const val = unitVal * qty;
       const rate = selectedBrand ? (selectedBrand.saveRate || selectedBrand.cashbackRate || selectedBrand.discountRate || 4) : 4;
       const discount = (val * rate) / 100;
       const net = val - discount;
@@ -10777,7 +10868,7 @@
       const netEl = document.getElementById('purchaseNetPayableSummary');
       const btnText = document.getElementById('purchaseBtnPayText');
 
-      if (faceEl) faceEl.innerText = '₹' + val.toLocaleString('en-IN', { minimumFractionDigits: 2 });
+      if (faceEl) faceEl.innerText = '₹' + val.toLocaleString('en-IN', { minimumFractionDigits: 2 }) + (qty > 1 ? (' (' + qty + ' x ₹' + unitVal + ')') : '');
       if (rateEl) rateEl.innerText = rate + '%';
       if (discEl) discEl.innerText = '-₹' + discount.toLocaleString('en-IN', { minimumFractionDigits: 2 });
       if (netEl) netEl.innerText = '₹' + net.toLocaleString('en-IN', { minimumFractionDigits: 2 });
@@ -10807,7 +10898,7 @@
 
     function executeGiftCardPurchase() {
       if (!selectedBrand) return;
-      const amount = selectedPurchaseValue || 50;
+      const amount = (selectedPurchaseValue || 50) * (selectedPurchaseQty || 1);
       if (amount <= 0) {
         showToast('Please enter a valid voucher amount');
         return;
@@ -11265,12 +11356,52 @@
       }
     }
 
+    let epToastTimer = null;
     function showToast(msg) {
       const box = document.getElementById('toastBox');
-      document.getElementById('toastMessage').innerText = msg;
+      const msgEl = document.getElementById('toastMessage');
+      const badgeEl = document.getElementById('toastIconBadge');
+      const glyphEl = document.getElementById('toastIconGlyph');
+      if (!box || !msgEl) return;
+      const cleanMsg = String(msg || '').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '').trim();
+      const lower = cleanMsg.toLowerCase();
+      const isErr = lower.includes('invalid') || lower.includes('wrong') || lower.includes('fail') || lower.includes('error') || lower.includes('insufficient');
+      if (badgeEl && glyphEl) {
+        badgeEl.style.background = isErr ? '#FEF2F2' : '#ECFDF5';
+        badgeEl.style.color = isErr ? '#DC2626' : '#059669';
+        glyphEl.className = isErr ? 'fa-solid fa-xmark' : 'fa-solid fa-check';
+      }
+      box.style.borderColor = isErr ? '#FECACA' : '#E2E8F0';
+      msgEl.innerText = cleanMsg;
       box.classList.add('show');
-      setTimeout(() => box.classList.remove('show'), 2800);
+      clearTimeout(epToastTimer);
+      epToastTimer = setTimeout(() => box.classList.remove('show'), 2800);
     }
+
+    (function initDykAutoSlider() {
+      const loginSlides = [
+        'Trusted by millions across India for instant UPI, recharges & fixed-return wealth.',
+        'Earn daily 12:00 AM payouts on DICGC-insured Fixed Deposits & Senior Bonds.',
+        'Save up to 16% automatically on 380+ top brand gift vouchers.'
+      ];
+      const otpSlides = [
+        'Every transaction is secured with 4-digit PIN protection and instant ledger verification.',
+        'Scan any UPI QR code in milliseconds for lightning-fast payments.',
+        '24x7 instant support with real-time Passbook tracking.'
+      ];
+      let idx = 0;
+      setInterval(() => {
+        idx = (idx + 1) % 3;
+        const lt = document.getElementById('epLoginDykText');
+        const ot = document.getElementById('epOtpDykText');
+        if (lt) lt.innerText = loginSlides[idx];
+        if (ot) ot.innerText = otpSlides[idx];
+        ['epLoginDykDots', 'epOtpDykDots'].forEach(id => {
+          const dots = document.querySelectorAll('#' + id + ' .ep-dot-pill');
+          dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+        });
+      }, 3400);
+    })();
 
     function copyToClipboard(text) {
       if (navigator.clipboard) {
@@ -17452,12 +17583,35 @@
     function verifyEnteredLockPin() {
       const u = appData.user || {};
       const correctPin = String(u.securityPin || u.mpin || '1234');
+      const errEl = document.getElementById('lockPinErrorMsg');
+      const row = document.getElementById('lockPinBoxesRow');
       if (enteredLockPin === correctPin) {
+        if (errEl) errEl.style.display = 'none';
         unlockApplicationSuccess('Unlocked with MPIN');
       } else {
-        showToast('Invalid MPIN. Please try again.');
-        enteredLockPin = '';
-        updateLockPinBoxes();
+        if (navigator.vibrate) try { navigator.vibrate([80, 50, 80]); } catch (e) {}
+        if (errEl) {
+          errEl.innerText = 'Wrong MPIN. Please try again.';
+          errEl.style.display = 'block';
+        }
+        for (let i = 1; i <= 4; i++) {
+          const box = document.getElementById('lockPinDigit_' + i);
+          if (box) {
+            box.style.borderColor = '#EF4444';
+            box.style.background = '#FEF2F2';
+            box.style.color = '#DC2626';
+          }
+        }
+        if (row) {
+          row.classList.remove('ep-pin-shake');
+          void row.offsetWidth;
+          row.classList.add('ep-pin-shake');
+        }
+        showToast('Wrong MPIN. Please try again.');
+        setTimeout(() => {
+          enteredLockPin = '';
+          updateLockPinBoxes();
+        }, 520);
       }
     }
 
@@ -18559,12 +18713,13 @@
           </div>
 
           <!-- 4 PIN Entry Boxes -->
-          <div style="display: flex; justify-content: center; gap: 14px; margin-bottom: 18px;">
+          <div id="lockPinBoxesRow" style="display: flex; justify-content: center; gap: 14px; margin-bottom: 10px;">
             <div class="lock-pin-box active" id="lockPinDigit_1" style="width: 52px; height: 52px; border-radius: 14px; border: 2px solid #FF5722; background: #F8FAFC; color: #0F172A; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 900;"></div>
             <div class="lock-pin-box" id="lockPinDigit_2" style="width: 52px; height: 52px; border-radius: 14px; border: 2px solid #E2E8F0; background: #F8FAFC; color: #0F172A; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 900;"></div>
             <div class="lock-pin-box" id="lockPinDigit_3" style="width: 52px; height: 52px; border-radius: 14px; border: 2px solid #E2E8F0; background: #F8FAFC; color: #0F172A; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 900;"></div>
             <div class="lock-pin-box" id="lockPinDigit_4" style="width: 52px; height: 52px; border-radius: 14px; border: 2px solid #E2E8F0; background: #F8FAFC; color: #0F172A; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 900;"></div>
           </div>
+          <div id="lockPinErrorMsg" style="display:none; text-align:center; color:#DC2626; font-size:12.5px; font-weight:800; margin-bottom:12px;">Wrong MPIN. Please try again.</div>
 
           <!-- Numeric Keypad Grid -->
           <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 320px; margin: 0 auto 14px;">
