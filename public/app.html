@@ -2335,10 +2335,14 @@
 
     /* Splash Screen (Screenshot 1) */
     #epSplashScreen {
-      background: #FFFFFF;
+      background: linear-gradient(180deg, #FFFBF7 0%, #FFFFFF 52%, #FFF1E6 100%);
       justify-content: space-between;
       align-items: center;
-      padding: 50px 24px 36px;
+      padding: 0 !important;
+      margin: 0 !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      inset: 0 !important;
     }
     .ep-splash-center {
       display: flex;
@@ -4899,23 +4903,11 @@
 
     <div style="height: 28px;"></div>
 
-    <!-- Center: Fixed Official Cropped 'E' Icon + Animated Ekta Pay + Invest • Transact • Grow + Curved Orange Line -->
+    <!-- Center: Fixed Fresh 'E' Logo + Animated Official 'Ekta Pay' Wordmark -->
     <div style="position: relative; z-index: 3; text-align: center; padding: 0 24px; display: flex; flex-direction: column; align-items: center;">
-      <img src="/images/ektapay_icon.png" alt="Ekta Pay" style="width: 112px; height: auto; display: block; margin: 0 auto 12px; filter: drop-shadow(0 8px 18px rgba(255, 87, 34, 0.16));" />
+      <img src="/images/ektapay_icon.png" alt="Ekta Pay" style="width: 112px; height: auto; display: block; margin: 0 auto 14px; mix-blend-mode: multiply; filter: drop-shadow(0 8px 18px rgba(255, 87, 34, 0.14));" />
 
-      <div class="ep-splash-fade" style="animation-delay: 0.12s; font-family: var(--font-heading); font-size: clamp(32px, 8vw, 40px); font-weight: 900; letter-spacing: -0.7px; line-height: 1.1;">
-        <span id="epTypewriterText" style="color: #0F172A;">Ekta </span><span id="epTypewriterPay" style="color: #FF5722;">Pay</span>
-      </div>
-
-      <div id="epTaglineType" class="ep-splash-fade" style="animation-delay: 0.25s; font-size: 13.5px; font-weight: 700; color: #334155; letter-spacing: 0.5px; margin-top: 8px;">
-        Invest <span style="color: #FF5722; margin: 0 4px;">•</span> Transact <span style="color: #FF5722; margin: 0 4px;">•</span> Grow
-      </div>
-
-      <!-- Curved Orange Line Under Tagline -->
-      <svg class="ep-splash-arc" viewBox="0 0 220 14" style="width: 210px; height: 12px; margin-top: 6px; display: block;" fill="none">
-        <path d="M4 10 Q110 0 216 10" stroke="url(#epTopRibbonGrad)" stroke-width="2.5" stroke-linecap="round"/>
-        <path d="M12 10 Q110 1 208 10" stroke="#FF5722" stroke-width="2" stroke-linecap="round"/>
-      </svg>
+      <img src="/images/ektapay_wordmark.png" alt="Ekta Pay - Invest Transact Grow" class="ep-splash-fade" style="animation-delay: 0.15s; width: min(245px, 68vw); height: auto; display: block; margin: 0 auto; mix-blend-mode: multiply;" />
     </div>
 
     <!-- Full-Width Bottom Rising Growth Bars + Arrow + Flowing Orange Waves -->
