@@ -313,7 +313,7 @@ const tests = [
           appHtml.includes('finalizeCredLuckyDrawAfterPin') &&
           appHtml.includes('id="viewPayAnyone"') &&
           appHtml.includes('id="referLevelDropdownBtn"') &&
-          appHtml.includes('id="viewProductDetails" style="display: none; position: fixed; top: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px;')
+          appHtml.includes('id="viewProductDetails" style="display: none; position: fixed; top: 0; left: 0; right: 0; margin: 0 auto; width: 100%; max-width: 480px;')
   },
   {
     name: 'Req 53: A1Topup Recharge & Bill Payment API Integration',

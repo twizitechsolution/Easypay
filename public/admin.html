@@ -1926,9 +1926,15 @@
                 <div class="card-title">Weekly Rewards & Sunday Lucky Draw Engine</div>
                 <div class="card-subtitle">Manage jackpot pool, entry tiers (₹50, ₹200, ₹300), participant tickets, and conduct weekly Sunday 8:00 PM draws</div>
               </div>
-              <div style="display: flex; gap: 10px;">
+              <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+                <select id="adminLdSpecificTicketSelect" style="padding: 8px 10px; border: 1.5px solid #CBD5E1; border-radius: 8px; font-size: 12px; font-weight: 700; color: #0F172A; background: #FFFFFF; max-width: 240px;">
+                  <option value="">Auto-Pick Random Winner</option>
+                </select>
                 <button class="btn-topbar success" onclick="triggerLuckyDrawWinner()" style="background: linear-gradient(135deg, #F59E0B, #D97706); border-color: #F59E0B; color: #451A03; font-weight: 900;">
-                  <i class="fa-solid fa-dice"></i> Conduct Live Draw & Pick Winner
+                  <i class="fa-solid fa-dice"></i> Conduct Live Draw &amp; Open Mystery Box
+                </button>
+                <button class="btn-topbar" onclick="resetLuckyDrawBox()" style="border-color: #CBD5E1;">
+                  <i class="fa-solid fa-rotate-left"></i> Reset Box
                 </button>
               </div>
             </div>
@@ -3619,6 +3625,16 @@
         </div>
         <div class="form-row-2">
           <div class="form-group">
+            <label>Brand Name</label>
+            <input type="text" id="productBrandInput" placeholder="e.g. boAt, JBL, EasyPay">
+          </div>
+          <div class="form-group">
+            <label>Product Badge</label>
+            <input type="text" id="productBadgeInput" placeholder="e.g. Best Seller, Hot Deal">
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
             <label>Stock Availability</label>
             <select id="productInStockSelect">
               <option value="true">In Stock (Available for Purchase)</option>
@@ -3626,9 +3642,23 @@
             </select>
           </div>
           <div class="form-group">
-            <label>Warranty / Guarantee</label>
-            <input type="text" id="productWarrantyInput" value="1 Year Brand Replacement Warranty">
+            <label>Warranty Badge Text</label>
+            <input type="text" id="productWarrantyInput" value="1 Year Warranty">
           </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label>Return Policy Badge</label>
+            <input type="text" id="productReturnPolicyInput" value="7 Days Replacement">
+          </div>
+          <div class="form-group">
+            <label>Authenticity / Genuine Badge</label>
+            <input type="text" id="productGenuineInput" value="100% Genuine">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Default Delivery Headline</label>
+          <input type="text" id="productDeliveryInfoInput" value="FREE Delivery by Tomorrow">
         </div>
         <!-- Product Photography & Multi-Angle Upload (Screenshot 1 Request) -->
         <div class="form-group" style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 14px;">
@@ -4793,6 +4823,16 @@
         if (document.getElementById('adminLdTier3Price')) document.getElementById('adminLdTier3Price').value = ld.entryTiers[2].amount;
       }
 
+      // Populate Admin Winner Selection Dropdown
+      const sel = document.getElementById('adminLdSpecificTicketSelect');
+      if (sel) {
+        const tkts = ld.tickets || [];
+        const prevVal = sel.value;
+        sel.innerHTML = '<option value="">Auto-Pick Random Winner (' + tkts.length + ' tickets)</option>' +
+          tkts.map(t => '<option value="' + t.ticketId + '">#' + t.ticketId + ' — ' + (t.userName || 'Participant') + '</option>').join('');
+        if (prevVal && tkts.some(t => t.ticketId === prevVal)) sel.value = prevVal;
+      }
+
       // Render Active Tickets Table
       const ticketsBody = document.getElementById('adminLdTicketsTableBody');
       if (ticketsBody) {
@@ -4871,11 +4911,14 @@
         return;
       }
 
-      if (confirm('Conduct Lucky Draw now? The system will pick a winner from ' + tkts.length + ' enrolled tickets, announce the result, and credit the prize to the winner wallet!')) {
+      const specificTicketId = document.getElementById('adminLdSpecificTicketSelect')?.value || '';
+      const prizeAmount = parseFloat(document.getElementById('adminLdPoolInput')?.value) ? (ld.prizeAmount || 25000) : 25000;
+      const modeMsg = specificTicketId ? ('selected ticket #' + specificTicketId) : ('a random pick from ' + tkts.length + ' enrolled tickets');
+      if (confirm('Conduct Lucky Draw now with ' + modeMsg + '? The Mystery Box will unlock in real-time and credit the winner wallet!')) {
         const res = await fetch('/api/admin/luckydraw/draw-winner', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ prizeAmount: 25000 })
+          body: JSON.stringify({ specificTicketId: specificTicketId || undefined, prizeAmount })
         });
         const data = await res.json();
         if (data.success && data.winner) {
@@ -4885,6 +4928,17 @@
           alert(data.error || 'Failed to conduct draw');
         }
       }
+    }
+
+    async function resetLuckyDrawBox() {
+      if (!confirm('Reset Mystery Box to sealed state for the next draw?')) return;
+      await fetch('/api/admin/luckydraw/update', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ boxState: 'COUNTDOWN' })
+      });
+      showToast('Mystery Box sealed for next draw!');
+      refreshAdminData();
     }
 
     // Copy to clipboard helper
@@ -5761,7 +5815,12 @@
       document.getElementById('productRatingInput').value = '4.8';
       document.getElementById('productReviewsCountInput').value = '120';
       document.getElementById('productInStockSelect').value = 'true';
-      document.getElementById('productWarrantyInput').value = '1 Year Brand Replacement Warranty';
+      document.getElementById('productBrandInput').value = '';
+      document.getElementById('productBadgeInput').value = 'Best Seller';
+      document.getElementById('productWarrantyInput').value = '1 Year Warranty';
+      document.getElementById('productReturnPolicyInput').value = '7 Days Replacement';
+      document.getElementById('productGenuineInput').value = '100% Genuine';
+      document.getElementById('productDeliveryInfoInput').value = 'FREE Delivery by Tomorrow';
       document.getElementById('productImageInput').value = '';
       document.getElementById('productDescriptionInput').value = '';
       document.getElementById('productFeaturesInput').value = '';
@@ -5782,7 +5841,12 @@
       document.getElementById('productRatingInput').value = p.rating || 4.5;
       document.getElementById('productReviewsCountInput').value = p.reviewsCount || 0;
       document.getElementById('productInStockSelect').value = p.inStock !== false ? 'true' : 'false';
-      document.getElementById('productWarrantyInput').value = p.warranty || '1 Year Brand Warranty';
+      document.getElementById('productBrandInput').value = p.brand || '';
+      document.getElementById('productBadgeInput').value = p.badge || 'Best Seller';
+      document.getElementById('productWarrantyInput').value = p.warrantyBadge || p.warranty || '1 Year Warranty';
+      document.getElementById('productReturnPolicyInput').value = p.returnPolicy || '7 Days Replacement';
+      document.getElementById('productGenuineInput').value = p.authenticityBadge || '100% Genuine';
+      document.getElementById('productDeliveryInfoInput').value = p.deliveryInfo || 'FREE Delivery by Tomorrow';
       document.getElementById('productImageInput').value = p.image || '';
       document.getElementById('productDescriptionInput').value = p.description || '';
       document.getElementById('productFeaturesInput').value = (p.features || []).join('\n');
@@ -5805,7 +5869,12 @@
       const rating = parseFloat(document.getElementById('productRatingInput').value) || 4.5;
       const reviewsCount = parseInt(document.getElementById('productReviewsCountInput').value) || 0;
       const inStock = document.getElementById('productInStockSelect').value === 'true';
-      const warranty = document.getElementById('productWarrantyInput').value.trim();
+      const brand = document.getElementById('productBrandInput').value.trim() || 'EasyPay';
+      const badge = document.getElementById('productBadgeInput').value.trim() || 'Best Seller';
+      const warranty = document.getElementById('productWarrantyInput').value.trim() || '1 Year Warranty';
+      const returnPolicy = document.getElementById('productReturnPolicyInput').value.trim() || '7 Days Replacement';
+      const authenticityBadge = document.getElementById('productGenuineInput').value.trim() || '100% Genuine';
+      const deliveryInfo = document.getElementById('productDeliveryInfoInput').value.trim() || 'FREE Delivery by Tomorrow';
       const galleryImages = getProductGalleryImages();
       const image = galleryImages[0] || document.getElementById('productImageInput').value.trim() || 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500&auto=format&fit=crop&q=60';
       const description = document.getElementById('productDescriptionInput').value.trim();
@@ -5817,7 +5886,7 @@
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          id, title, category, price, originalPrice, discount, rating, reviewsCount, inStock, warranty, image, images: galleryImages.length > 0 ? galleryImages : [image], description, features
+          id, title, brand, badge, category, price, originalPrice, discount, rating, reviewsCount, inStock, warranty, warrantyBadge: warranty, returnPolicy, authenticityBadge, deliveryInfo, image, images: galleryImages.length > 0 ? galleryImages : [image], description, features
         })
       });
       const data = await res.json();

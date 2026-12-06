@@ -4208,6 +4208,12 @@ async function requestHandler(req, res) {
           img: primaryImg,
           image: primaryImg,
           images: productImages,
+          warranty: prod.warranty || '1 Year Warranty',
+          warrantyBadge: prod.warrantyBadge || prod.warranty || '1 Year Warranty',
+          returnPolicy: prod.returnPolicy || '7 Days Replacement',
+          authenticityBadge: prod.authenticityBadge || '100% Genuine',
+          deliveryInfo: prod.deliveryInfo || 'FREE Delivery by Tomorrow',
+          features: Array.isArray(prod.features) ? prod.features : [],
           description: prod.description || 'High quality product from EasyPay Mall.',
           specs: prod.specs || {
             'Brand': prod.brand || 'EasyPay',
