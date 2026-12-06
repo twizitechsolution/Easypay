@@ -101,11 +101,7 @@
           .ep-meet-right { animation: epMeetRight 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
           .ep-concentric-ring { position:absolute; border-radius:50%; border:1.5px solid #E2E8F0; animation: epRingPulse 2s ease-in-out infinite; }
         </style>
-        <div>
-          <button type="button" onclick="document.getElementById('epRadarConnectingOverlay').style.display='none'" style="width:38px;height:38px;border-radius:50%;border:1px solid #E2E8F0;background:#FFFFFF;color:#0F172A;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:15px;">
-            <i class="fa-solid fa-chevron-left"></i>
-          </button>
-        </div>
+        <div style="height:38px;"></div>
 
         <div style="text-align:center;">
           <div style="position:relative;width:270px;height:270px;margin:0 auto 22px;display:flex;align-items:center;justify-content:center;">
@@ -133,8 +129,8 @@
           <div style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:#ECFDF5;color:#10B981;margin-bottom:6px;font-size:14px;">
             <i class="fa-solid fa-shield-halved"></i>
           </div>
-          <div style="font-size:13px;font-weight:700;color:#334155;">Up to ₹5 lakh is insured by DICGC</div>
-          <div style="font-size:11px;color:#94A3B8;margin-top:2px;">Secured by Ekta Pay Wealth Rail • 256-bit Encrypted</div>
+          <div style="font-size:13px;font-weight:700;color:#334155;">100% Protected &amp; Verified Wealth Rail</div>
+          <div style="font-size:11px;color:#94A3B8;margin-top:2px;">Bank-Grade 256-Bit Encrypted • Instant Daily Credit</div>
         </div>`;
       document.body.appendChild(overlay);
 
@@ -6662,7 +6658,11 @@
           </div>
           <span id="credLiveCount" style="background: #ECFDF5; color: #059669; font-size: 10.5px; font-weight: 800; padding: 3px 9px; border-radius: 999px; white-space: nowrap; flex-shrink: 0; display: inline-flex; align-items: center; gap: 4px;"><i class="fa-solid fa-users"></i> Live</span>
         </div>
-        <div id="credParticipantsContainer" style="display: flex; flex-direction: column; gap: 8px;"></div>
+        <style>
+          @keyframes epLiveRowSlideIn { 0% { opacity: 0; transform: translateY(-16px) scale(0.97); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+          .ep-live-row-enter { animation: epLiveRowSlideIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+        </style>
+        <div id="credParticipantsContainer" style="display: flex; flex-direction: column; gap: 8px; max-height: 460px; overflow: hidden;"></div>
       </div>
 
       <!-- My Contests & Tickets (BOTTOM - Active Entries) -->
@@ -10639,6 +10639,9 @@
     function switchNavTab(tab) {
       if (!tab) tab = 'home';
       const cleanTab = tab.toString().toLowerCase().trim();
+      if (cleanTab !== 'home' && currentNavTab !== cleanTab) {
+        pushAppNavState('tab_' + cleanTab);
+      }
       currentNavTab = cleanTab;
 
       // Ensure Bottom Navigation is ALWAYS visible
@@ -10771,6 +10774,10 @@
           const el = document.getElementById(id);
           return el && el.style.display !== 'none' && el.style.display !== '';
         };
+        if (isVis('viewLuckyDrawHistory')) { closeLuckyDrawHistoryView(); return; }
+        if (isVis('viewNotifications')) { closeNotificationsPage(); return; }
+        if (isVis('viewGlobalSearch')) { closeGlobalSearch(); return; }
+        if (isVis('viewRechargePay')) { closeRechargePayView(); return; }
         if (isVis('viewResetPin')) { closeResetPinView(); return; }
         if (isVis('viewMyOrders')) { closeMyOrdersView(); return; }
         if (isVis('viewBankAccounts')) { closeBankAccountsView(); return; }
@@ -10789,20 +10796,27 @@
         const homeEl = document.getElementById('viewHome');
         if (homeEl && homeEl.style.display === 'none') {
           switchNavTab('home');
+          history.pushState({ easyPayNav: 'home_guard', depth: 0 }, '');
           return;
         }
 
-        // 4. Keep one safety history entry at Home so app doesn't close accidentally
-        if (appNavDepth <= 0) {
-          history.pushState({ easyPayNav: 'home', depth: 0 }, '');
+        // 4. Double-back to exit from Home so hardware back never accidentally closes app
+        const nowTs = Date.now();
+        if (!window.__epLastBackAt || (nowTs - window.__epLastBackAt) > 1800) {
+          window.__epLastBackAt = nowTs;
+          history.pushState({ easyPayNav: 'home_guard', depth: 0 }, '');
+          if (typeof showToast === 'function') showToast('Press back again to exit');
         }
       } finally {
         isHandlingPopState = false;
       }
     });
 
-    // Seed initial history anchor so hardware back never exits immediately from sub-pages
-    try { history.replaceState({ easyPayNav: 'home', depth: 0 }, ''); } catch (e) {}
+    // Seed initial history anchor + guard state so hardware back never exits immediately
+    try {
+      history.replaceState({ easyPayNav: 'root', depth: 0 }, '');
+      history.pushState({ easyPayNav: 'home_guard', depth: 0 }, '');
+    } catch (e) {}
 
     let hasRunInitialAppLaunch = false;
     function handleInitialRoute() {
@@ -11428,16 +11442,7 @@
 
       const spacedReal = spaceOutConsecutiveNames(realMapped);
 
-      if (window.__ldEntriesClosed) {
-        // When entries are closed: no fake live ticker, show up to 10 non-consecutive real participants
-        liveFeedEntries = spacedReal.slice(0, 10);
-        liveFeedTotalCounter = Math.max(4500 + realMapped.length, 4500);
-        renderLiveParticipantsFeed();
-        if (liveFeedInterval) clearInterval(liveFeedInterval);
-        return;
-      }
-
-      // Open entry mode: exactly 10 unique-named rows, realistic 4.5K+ count
+      // Build 10-row non-consecutive stream (real participants spaced + pool when open)
       const usedInView = new Set();
       const rows = [];
       for (const r of spacedReal) {
@@ -11447,11 +11452,13 @@
           rows.push(r);
         }
       }
-      while (rows.length < 10) {
-        const item = pickNextRealisticParticipant(usedInView);
-        item.isNew = false;
-        usedInView.add(item.userName.toLowerCase());
-        rows.push(item);
+      if (!window.__ldEntriesClosed || rows.length === 0) {
+        while (rows.length < 10) {
+          const item = pickNextRealisticParticipant(usedInView);
+          item.isNew = false;
+          usedInView.add(item.userName.toLowerCase());
+          rows.push(item);
+        }
       }
 
       liveFeedEntries = rows;
@@ -11461,13 +11468,25 @@
       if (liveFeedInterval) clearInterval(liveFeedInterval);
       liveFeedInterval = setInterval(() => {
         const view = document.getElementById('viewLuckyDrawDedicated');
-        if (!view || view.style.display === 'none' || window.__ldEntriesClosed) return;
+        if (!view || view.style.display === 'none') return;
+
+        if (window.__ldEntriesClosed) {
+          // When closed: smoothly cycle/scroll existing rows without adding fake new entries or inflating count
+          if (liveFeedEntries.length > 1) {
+            const rotated = liveFeedEntries[liveFeedEntries.length - 1];
+            liveFeedEntries = [{ ...rotated, isNew: true }, ...liveFeedEntries.slice(0, -1).map(e => ({ ...e, isNew: false }))];
+            renderLiveParticipantsFeed();
+          }
+          return;
+        }
+
+        // Open mode: YouTube-live style new entry sliding in at top, bottom drops off
         const currentNames = new Set(liveFeedEntries.slice(0, 9).map(e => e.userName.toLowerCase()));
         const fresh = pickNextRealisticParticipant(currentNames);
         liveFeedEntries = [fresh, ...liveFeedEntries.map(e => ({ ...e, isNew: false }))].slice(0, 10);
         liveFeedTotalCounter += Math.floor(1 + Math.random() * 3);
         renderLiveParticipantsFeed();
-      }, 4500);
+      }, 2600);
     }
 
     function renderLiveParticipantsFeed() {
@@ -11486,7 +11505,7 @@
         const ch = Number(p.chances || 1);
         const chLabel = ch + (ch === 1 ? ' Chance' : ' Chances');
         return `
-          <div style="background: ${p.isNew ? '#FFF8F5' : '#F8FAFC'}; border: 1px solid ${p.isNew ? '#FED7AA' : '#E2E8F0'}; border-radius: 12px; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; transition: all 0.25s ease;">
+          <div class="${p.isNew ? 'ep-live-row-enter' : ''}" style="background: ${p.isNew ? '#FFF8F5' : '#F8FAFC'}; border: 1px solid ${p.isNew ? '#FED7AA' : '#E2E8F0'}; border-radius: 12px; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; transition: all 0.25s ease;">
             <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
               <div style="width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #FF5722 0%, #FF7043 100%); color: #FFFFFF; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">${initials}</div>
               <div style="min-width: 0;">
@@ -11501,6 +11520,7 @@
     }
 
     function openLuckyDrawHistoryView() {
+      pushAppNavState('viewLuckyDrawHistory');
       const v = document.getElementById('viewLuckyDrawHistory');
       if (v) {
         v.style.display = 'block';
@@ -11846,6 +11866,7 @@
     }
 
     function openGlobalSearch() {
+      pushAppNavState('viewGlobalSearch');
       const v = document.getElementById('viewGlobalSearch');
       if (v) {
         v.style.display = 'block';
@@ -11970,6 +11991,7 @@
     window.checkProductDeliveryPincode = checkProductDeliveryPincode;
 
     function openNotificationsModal() {
+      pushAppNavState('viewNotifications');
       const v = document.getElementById('viewNotifications');
       if (v) {
         v.style.display = 'block';
@@ -15768,6 +15790,7 @@
     luckyDrawInterval = null;
 
     function openLuckyDrawDedicatedPage() {
+      pushAppNavState('viewLuckyDrawDedicated');
       const page = document.getElementById('viewLuckyDrawDedicated');
       if (page) page.style.display = 'block';
       
