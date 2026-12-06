@@ -2,6 +2,43 @@ const http = require('http');
 const https = require('https');
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
+
+// In-memory sliding-window rate limiter & security helpers
+const _rateLimitStore = new Map();
+function checkRateLimit(ip, key, maxHits, windowMs) {
+  const now = Date.now();
+  const bucketKey = ip + '|' + key;
+  let list = _rateLimitStore.get(bucketKey) || [];
+  list = list.filter(ts => now - ts < windowMs);
+  if (list.length >= maxHits) {
+    _rateLimitStore.set(bucketKey, list);
+    return false;
+  }
+  list.push(now);
+  _rateLimitStore.set(bucketKey, list);
+  if (_rateLimitStore.size > 5000) {
+    for (const [k, v] of _rateLimitStore.entries()) {
+      if (!v.length || now - v[v.length - 1] > 10 * 60 * 1000) _rateLimitStore.delete(k);
+    }
+  }
+  return true;
+}
+
+function getAdminTokenFromReq(req) {
+  const authHeader = String(req.headers['authorization'] || '');
+  if (authHeader.startsWith('Bearer ')) return authHeader.slice(7).trim();
+  const xTok = req.headers['x-admin-token'];
+  return xTok ? String(xTok).trim() : '';
+}
+
+function isAdminAuthorized(req, data) {
+  const token = getAdminTokenFromReq(req);
+  if (!token) return false;
+  const auth = (data && data.adminAuth) || {};
+  const sessions = Array.isArray(auth.sessions) ? auth.sessions : [];
+  return sessions.some(s => s && s.token === token && Number(s.expiresAt || 0) > Date.now());
+}
 const hubble = require('./hubble');
 const a1topup = require('./a1topup');
 
@@ -182,10 +219,26 @@ function sendSmsOtp(mobile, otp, customMessage) {
 }
 
 async function requestHandler(req, res) {
-  // CORS
-  res.setHeader('Access-Control-Allow-Origin', '*');
+  // Security Headers
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('X-XSS-Protection', '1; mode=block');
+
+  // Restricted CORS Allowlist
+  const origin = req.headers.origin;
+  const allowedOrigins = [
+    'http://localhost:5000', 'http://127.0.0.1:5000',
+    'http://localhost:5850', 'http://127.0.0.1:5850',
+    'https://ektapay.in', 'https://www.ektapay.in',
+    'https://easypay.twizitech.com'
+  ];
+  if (origin && (allowedOrigins.includes(origin) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin))) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+  }
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Admin-Token');
 
   if (req.method === 'OPTIONS') {
     res.writeHead(204);
@@ -193,7 +246,59 @@ async function requestHandler(req, res) {
     return;
   }
 
+  // Request size guard (5MB max)
+  const contentLength = parseInt(req.headers['content-length'] || '0', 10);
+  if (contentLength > 5 * 1024 * 1024) {
+    res.writeHead(413, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ success: false, error: 'Payload too large (max 5MB)' }));
+    return;
+  }
+
   const url = req.url.split('?')[0];
+  const clientIp = String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown').split(',')[0].trim();
+
+  // Sliding-window rate limiting on sensitive endpoints
+  if (url === '/api/auth/send-otp' && req.method === 'POST' && !checkRateLimit(clientIp, 'send-otp', 10, 60 * 1000)) {
+    res.writeHead(429, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ success: false, error: 'Too many OTP requests. Please wait 1 minute.' }));
+    return;
+  }
+  if (url === '/api/auth/verify-otp' && req.method === 'POST' && !checkRateLimit(clientIp, 'verify-otp', 15, 60 * 1000)) {
+    res.writeHead(429, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ success: false, error: 'Too many verification attempts. Please wait 1 minute.' }));
+    return;
+  }
+  if (url === '/api/admin/login' && req.method === 'POST' && !checkRateLimit(clientIp, 'admin-login', 10, 60 * 1000)) {
+    res.writeHead(429, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ success: false, error: 'Too many login attempts. Please try again in 1 minute.' }));
+    return;
+  }
+  if (url === '/api/recharge/execute' && req.method === 'POST' && !checkRateLimit(clientIp, 'recharge', 20, 60 * 1000)) {
+    res.writeHead(429, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ success: false, error: 'Rate limit exceeded for recharge requests.' }));
+    return;
+  }
+  if (url === '/api/withdrawal/request' && req.method === 'POST' && !checkRateLimit(clientIp, 'withdrawal', 10, 60 * 1000)) {
+    res.writeHead(429, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ success: false, error: 'Too many withdrawal requests. Please wait 1 minute.' }));
+    return;
+  }
+
+  // Central Admin Authorization Guard (protects all /api/admin/* routes except login/verify/logout and public GET payment-settings)
+  if (
+    url.startsWith('/api/admin/') &&
+    url !== '/api/admin/login' &&
+    url !== '/api/admin/verify' &&
+    url !== '/api/admin/logout' &&
+    !(url === '/api/admin/payment-settings' && req.method === 'GET')
+  ) {
+    const authData = readDb();
+    if (!isAdminAuthorized(req, authData)) {
+      res.writeHead(401, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, error: 'Unauthorized: Valid admin session required' }));
+      return;
+    }
+  }
 
   // ==============================================================
   // USER AUTHENTICATION & SMS OTP API ENDPOINTS
@@ -589,7 +694,7 @@ async function requestHandler(req, res) {
         const validPass = (password === auth.password);
 
         if (validUser && validPass) {
-          const token = 'adm_' + Date.now() + '_' + Math.random().toString(36).substring(2, 10);
+          const token = 'adm_' + crypto.randomBytes(24).toString('hex');
           auth.sessions = auth.sessions || [];
           auth.sessions.push({
             token,
@@ -633,7 +738,7 @@ async function requestHandler(req, res) {
     const sessions = auth.sessions || [];
     const validSession = sessions.find(s => s.token === token && s.expiresAt > Date.now());
 
-    if (validSession || token === 'demo_admin_token') {
+    if (validSession) {
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({
         success: true,
@@ -672,7 +777,9 @@ async function requestHandler(req, res) {
     req.on('data', chunk => body += chunk);
     req.on('end', () => {
       try {
-        const { currentPassword, newPassword } = JSON.parse(body || '{}');
+        const parsedBody = JSON.parse(body || '{}');
+        const currentPassword = parsedBody.currentPassword || parsedBody.oldPassword || '';
+        const newPassword = parsedBody.newPassword || '';
         const data = readDb();
         if (!data.adminAuth) data.adminAuth = {};
         if (data.adminAuth.password && currentPassword !== data.adminAuth.password) {
@@ -701,7 +808,7 @@ async function requestHandler(req, res) {
   if (url.startsWith('/api/data') && req.method === 'GET') {
     creditDailyInvestmentInterest(false);
     const data = readDb();
-    const parsedUrl = new URL(url, 'http://localhost');
+    const parsedUrl = new URL(req.url, 'http://localhost');
     const qUserId = (parsedUrl.searchParams.get('userId') || '').trim();
     const qMobile = (parsedUrl.searchParams.get('mobile') || '').replace(/[^0-9]/g, '');
 
@@ -738,8 +845,35 @@ async function requestHandler(req, res) {
     } catch (e) {
       // Keep existing data.giftCards if Hubble API is momentarily offline
     }
+    const safeData = { ...data };
+    delete safeData.adminAuth;
+    if (safeData.smsConfig) {
+      safeData.smsConfig = { ...safeData.smsConfig };
+      delete safeData.smsConfig.apikey;
+    }
+    if (safeData.systemSettings && safeData.systemSettings.a1topup) {
+      safeData.systemSettings = {
+        ...safeData.systemSettings,
+        a1topup: { mode: safeData.systemSettings.a1topup.mode || 'live' }
+      };
+    }
+    if (Array.isArray(safeData.users)) {
+      safeData.users = safeData.users.map(u => {
+        const c = { ...u };
+        delete c.password;
+        delete c.securityPin;
+        delete c.mpin;
+        delete c.pin;
+        return c;
+      });
+    }
+    if (safeData.user) {
+      safeData.user = { ...safeData.user };
+      delete safeData.user.password;
+    }
+
     res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify(data));
+    res.end(JSON.stringify(safeData));
     return;
   }
 
@@ -802,6 +936,11 @@ async function requestHandler(req, res) {
         const sigHeader = req.headers['x-verify'];
         const isValid = hubble.verifyWebhookSignature(body, sigHeader);
         console.log(`[Hubble Webhook] Received webhook event (Valid signature: ${isValid})`);
+        if (!isValid) {
+          res.writeHead(401, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ success: false, error: 'Invalid webhook signature' }));
+          return;
+        }
         
         const payload = JSON.parse(body || '{}');
         if (payload.id && payload.status) {
@@ -2724,9 +2863,10 @@ async function requestHandler(req, res) {
           return;
         }
 
-        // Debit wallet immediately
+        // Debit wallet immediately and persist BEFORE async external API call (prevents double-spend race)
         user.walletBalance = Math.round((Number(user.walletBalance || 0) - amt) * 100) / 100;
         if (data.user && data.user.id === user.id) data.user.walletBalance = user.walletBalance;
+        writeDb(data);
 
         const orderid = 'EPYRCG' + Date.now().toString().slice(-8) + Math.floor(10 + Math.random() * 89);
         const cfg = (data.systemSettings && data.systemSettings.a1topup) || {};
@@ -2748,12 +2888,15 @@ async function requestHandler(req, res) {
           value1: value1 || ''
         });
 
+        // Reload fresh DB after async external call to avoid overwriting concurrent updates
+        const freshData = readDb();
+        const freshUser = (freshData.users || []).find(u => u.id === user.id) || freshData.user;
         const finalStatus = (apiRes.status || 'Pending').toUpperCase();
         const isFailure = finalStatus === 'FAILURE' || finalStatus === 'FAILED';
-        if (isFailure) {
+        if (isFailure && freshUser) {
           // Auto-refund wallet immediately on Failure
-          user.walletBalance = Math.round((Number(user.walletBalance || 0) + amt) * 100) / 100;
-          if (data.user && data.user.id === user.id) data.user.walletBalance = user.walletBalance;
+          freshUser.walletBalance = Math.round((Number(freshUser.walletBalance || 0) + amt) * 100) / 100;
+          if (freshData.user && freshData.user.id === freshUser.id) freshData.user.walletBalance = freshUser.walletBalance;
         }
 
         const txn = {
@@ -2773,9 +2916,9 @@ async function requestHandler(req, res) {
           timestamp: new Date().toISOString(),
           refunded: isFailure
         };
-        data.transactions = data.transactions || [];
-        data.transactions.unshift(txn);
-        writeDb(data);
+        freshData.transactions = freshData.transactions || [];
+        freshData.transactions.unshift(txn);
+        writeDb(freshData);
 
         res.writeHead(200, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({
@@ -2786,7 +2929,7 @@ async function requestHandler(req, res) {
           orderid,
           simulated: Boolean(apiRes.simulated),
           mode,
-          newBalance: user.walletBalance,
+          newBalance: freshUser ? freshUser.walletBalance : user.walletBalance,
           transaction: txn,
           error: isFailure ? (apiRes.opid || 'Recharge failed and refunded to wallet') : null
         }));
@@ -2832,7 +2975,7 @@ async function requestHandler(req, res) {
     const txn = (data.transactions || []).find(t => t.id === orderid);
     if (txn) {
       const upper = cbStatus.toUpperCase();
-      if (upper === 'FAILURE' && !txn.refunded) {
+      if (upper === 'FAILURE' && txn.status === 'PENDING' && !txn.refunded) {
         const user = (data.users || []).find(u => u.id === txn.userId || u.mobile === txn.userMobile);
         if (user) {
           user.walletBalance = Math.round((Number(user.walletBalance || 0) + Number(txn.amount || 0)) * 100) / 100;
@@ -3843,6 +3986,11 @@ async function requestHandler(req, res) {
           res.end(JSON.stringify({ success: false, error: 'Deposit request not found' }));
           return;
         }
+        if (dep.status === 'APPROVED') {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ success: false, error: 'Deposit request is already approved' }));
+          return;
+        }
 
         dep.status = 'APPROVED';
         dep.approvedAt = new Date().toISOString();
@@ -4006,11 +4154,16 @@ async function requestHandler(req, res) {
         const users = data.users || [];
         const u = users.find(usr => usr.id === userId || usr.mobile === payload.mobile);
 
+        const allowedFields = ['name', 'firstName', 'lastName', 'email', 'city', 'state', 'pincode', 'avatar'];
+        const safeUpdate = {};
+        for (const k of allowedFields) {
+          if (payload[k] !== undefined) safeUpdate[k] = payload[k];
+        }
         if (u) {
-          Object.assign(u, payload);
+          Object.assign(u, safeUpdate);
         }
         if (data.user && (data.user.id === userId || data.user.mobile === payload.mobile)) {
-          Object.assign(data.user, payload);
+          Object.assign(data.user, safeUpdate);
         }
         writeDb(data);
 
@@ -4352,7 +4505,7 @@ async function requestHandler(req, res) {
           return;
         }
 
-        if (wdr.status !== 'REJECTED') {
+        if (wdr.status === 'PENDING') {
           wdr.status = 'REJECTED';
           wdr.rejectedAt = new Date().toISOString();
           wdr.rejectionReason = reason || 'Rejected by Admin';
@@ -4471,8 +4624,16 @@ async function requestHandler(req, res) {
     return;
   }
 
-  // Static File Serving & Multi-Page Website / App Routing
-  let filePath = path.join(PUBLIC_DIR, url);
+  // Static File Serving & Multi-Page Website / App Routing (with path traversal prevention)
+  const resolvedPublic = path.resolve(PUBLIC_DIR);
+  let safeRelUrl = url;
+  try { safeRelUrl = decodeURIComponent(url); } catch (e) {}
+  let filePath = path.resolve(PUBLIC_DIR, '.' + (safeRelUrl.startsWith('/') ? safeRelUrl : '/' + safeRelUrl));
+  if (!filePath.startsWith(resolvedPublic + path.sep) && filePath !== resolvedPublic) {
+    res.writeHead(403, { 'Content-Type': 'text/plain' });
+    res.end('403 Forbidden');
+    return;
+  }
   if (url === '/' || url === '/home') {
     filePath = path.join(PUBLIC_DIR, 'website.html');
   } else if (url === '/about' || url === '/about-us') {

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>EasyPay Admin Login — Control Console</title>
   
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -45,7 +45,7 @@
           if (s) {
             document.getElementById('adminSmsEnabledSelect').value = s.enabled ? 'true' : 'false';
             document.getElementById('adminSmsUserInput').value = s.username || 'Twizitech';
-            document.getElementById('adminSmsKeyInput').value = s.apikey || 'e1f62636-1fc6-4c6c-8693-5995873a9180';
+            document.getElementById('adminSmsKeyInput').value = s.apikey || '';
             document.getElementById('adminSmsSenderInput').value = s.sendername || 'AFTTRD';
             document.getElementById('adminSmsUrlInput').value = s.baseUrl || 'http://sms.hspsms.com/sendSMS';
             document.getElementById('adminSmsTemplateInput').value = s.template || 'Your Aftertrade OTP is {#var#}. Valid 5 min. Do not share. -AfterTrade';
@@ -897,6 +897,25 @@
       transition: all 0.15s;
     }
     .filter-pill.active { background: #2563EB !important; color: #FFFFFF !important; border-color: #2563EB !important; }
+    .table-wrap, .table-responsive {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+    }
+    .panel-card { min-width: 0; }
+    .kpi-card { min-width: 0; }
+    .kpi-top-row { gap: 8px; }
+    .kpi-label { min-width: 0; }
+    .kpi-icon-box { flex-shrink: 0; }
+    .kpi-value { font-size: clamp(19px, 2vw, 25px) !important; overflow-wrap: anywhere; }
+    @media (max-width: 900px) {
+      .table-card, .panel-card, .card { overflow-x: visible !important; }
+      .search-box-wrap { min-width: 0 !important; width: 100% !important; flex: 1 1 100%; }
+      .card-head { flex-wrap: wrap; gap: 10px; }
+    }
     .action-btn:hover {
       background: #F1F5F9;
       color: var(--accent-blue);
@@ -1414,7 +1433,7 @@
           <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
             <input type="checkbox" id="rememberMeCheckbox" checked> Remember Session
           </label>
-          <span style="color: var(--accent-blue); font-weight: 600; cursor: pointer;" onclick="showToast('Default Super Admin password is EasyPay@Admin2026')">Reset Guide</span>
+          <span style="color: var(--accent-blue); font-weight: 600; cursor: pointer;" onclick="showToast('Contact your system administrator to reset Super Admin credentials.')">Reset Guide</span>
         </div>
 
         <button type="submit" class="btn-login-submit" id="loginSubmitBtn">
@@ -2758,7 +2777,7 @@
                   </div>
                   <div class="form-group">
                     <label>HSPSMS API Key</label>
-                    <input type="text" id="adminSmsKeyInput" value="e1f62636-1fc6-4c6c-8693-5995873a9180">
+                    <input type="text" id="adminSmsKeyInput" value="" placeholder="Configured on server">
                   </div>
                 </div>
 
@@ -3833,6 +3852,27 @@
       document.getElementById('adminUsernameInput').value = 'admin@easypay.com';
       document.getElementById('adminPasswordInput').value = 'EasyPay@Admin2026';
       showToast('✅ Demo Credentials Filled! Click Authenticate.');
+    }
+
+    // Attach Bearer token automatically to all /api/admin/* calls
+    if (!window._adminFetchAuthPatched) {
+      window._adminFetchAuthPatched = true;
+      const _origFetch = window.fetch.bind(window);
+      window.fetch = function(input, init) {
+        try {
+          const urlStr = typeof input === 'string' ? input : (input && input.url) || '';
+          if (urlStr.includes('/api/admin/') && !urlStr.includes('/api/admin/login')) {
+            const tok = (typeof adminToken !== 'undefined' && adminToken) || localStorage.getItem('adminToken') || '';
+            if (tok) {
+              init = init ? { ...init } : {};
+              const headers = new Headers(init.headers || (typeof input !== 'string' && input.headers) || {});
+              if (!headers.has('Authorization')) headers.set('Authorization', 'Bearer ' + tok);
+              init.headers = headers;
+            }
+          }
+        } catch (e) {}
+        return _origFetch(input, init);
+      };
     }
 
     // Handle Login
@@ -6132,7 +6172,7 @@
         tr.style.display = (idx >= start && idx < end) ? '' : 'none';
       });
 
-      const tableWrap = tbody.closest('.table-wrap') || tbody.parentElement;
+      const tableWrap = tbody.closest('.table-responsive') || tbody.closest('.table-wrap') || tbody.parentElement;
       if (!tableWrap || !tableWrap.parentElement) return;
       let pager = document.getElementById(tbodyId + '_pager');
       if (!pager) {
