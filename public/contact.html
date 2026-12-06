@@ -46,15 +46,15 @@
         <form id="epContactForm" style="display:flex;flex-direction:column;gap:14px;">
           <div>
             <label style="font-size:12px;font-weight:700;color:#475569;display:block;margin-bottom:5px;">Full Name</label>
-            <input type="text" required placeholder="Enter your name" style="width:100%;padding:11px 14px;border-radius:10px;border:1.5px solid #E2E8F0;font-size:14px;outline:none;">
+            <input id="epContactName" type="text" required placeholder="Enter your name" style="width:100%;padding:11px 14px;border-radius:10px;border:1.5px solid #E2E8F0;font-size:14px;outline:none;">
           </div>
           <div>
             <label style="font-size:12px;font-weight:700;color:#475569;display:block;margin-bottom:5px;">Phone / Email</label>
-            <input type="text" required placeholder="Enter phone or email" style="width:100%;padding:11px 14px;border-radius:10px;border:1.5px solid #E2E8F0;font-size:14px;outline:none;">
+            <input id="epContactInfo" type="text" required placeholder="Enter phone or email" style="width:100%;padding:11px 14px;border-radius:10px;border:1.5px solid #E2E8F0;font-size:14px;outline:none;">
           </div>
           <div>
             <label style="font-size:12px;font-weight:700;color:#475569;display:block;margin-bottom:5px;">Service Required</label>
-            <select style="width:100%;padding:11px 14px;border-radius:10px;border:1.5px solid #E2E8F0;font-size:14px;background:#FFFFFF;outline:none;">
+            <select id="epContactService" style="width:100%;padding:11px 14px;border-radius:10px;border:1.5px solid #E2E8F0;font-size:14px;background:#FFFFFF;outline:none;">
               <option>Business Consultancy</option>
               <option>Real Estate Services</option>
               <option>Project Management</option>
@@ -66,7 +66,7 @@
           </div>
           <div>
             <label style="font-size:12px;font-weight:700;color:#475569;display:block;margin-bottom:5px;">Message</label>
-            <textarea rows="3" required placeholder="Tell us about your requirements..." style="width:100%;padding:11px 14px;border-radius:10px;border:1.5px solid #E2E8F0;font-size:14px;outline:none;resize:vertical;"></textarea>
+            <textarea id="epContactBody" rows="3" required placeholder="Tell us about your requirements..." style="width:100%;padding:11px 14px;border-radius:10px;border:1.5px solid #E2E8F0;font-size:14px;outline:none;resize:vertical;"></textarea>
           </div>
           <button type="submit" class="ep-btn ep-btn-primary" style="width:100%;">Submit Inquiry</button>
           <div id="epContactMsg" style="display:none;background:#ECFDF5;color:#047857;padding:10px 14px;border-radius:10px;font-size:13px;font-weight:700;">
@@ -80,8 +80,21 @@
   <div id="epSiteFooter"></div>
   <script src="/assets/website-common.js?v=68"></script>
   <script>
-    document.getElementById('epContactForm')?.addEventListener('submit', function (e) {
+    document.getElementById('epContactForm')?.addEventListener('submit', async function (e) {
       e.preventDefault();
+      const payload = {
+        name: document.getElementById('epContactName')?.value || '',
+        contact: document.getElementById('epContactInfo')?.value || '',
+        service: document.getElementById('epContactService')?.value || '',
+        message: document.getElementById('epContactBody')?.value || ''
+      };
+      try {
+        await fetch('/api/contact/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+      } catch (err) {}
       const msg = document.getElementById('epContactMsg');
       if (msg) msg.style.display = 'block';
       this.reset();

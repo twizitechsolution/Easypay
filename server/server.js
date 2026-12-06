@@ -2913,6 +2913,105 @@ async function requestHandler(req, res) {
     return;
   }
 
+  // --- 7C. Admin Recharge Refund & Website Contact Inquiries ---
+  if (url === '/api/admin/recharges/refund' && req.method === 'POST') {
+    let body = '';
+    req.on('data', chunk => body += chunk);
+    req.on('end', () => {
+      try {
+        const { orderid } = JSON.parse(body || '{}');
+        const data = readDb();
+        const txn = (data.transactions || []).find(t => t.id === orderid);
+        if (!txn) {
+          res.writeHead(404, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ success: false, error: 'Recharge order not found' }));
+          return;
+        }
+        if (txn.refunded) {
+          res.writeHead(200, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ success: true, alreadyRefunded: true, txn }));
+          return;
+        }
+        const user = (data.users || []).find(u => u.id === txn.userId || u.mobile === txn.userMobile);
+        if (user) {
+          user.walletBalance = Math.round((Number(user.walletBalance || 0) + Number(txn.amount || 0)) * 100) / 100;
+          if (data.user && data.user.id === user.id) data.user.walletBalance = user.walletBalance;
+        }
+        txn.status = 'FAILED';
+        txn.refunded = true;
+        txn.utr = (txn.utr || txn.id) + ' (Admin Refund)';
+        writeDb(data);
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: true, txn, newBalance: user ? user.walletBalance : null }));
+      } catch (e) {
+        res.writeHead(500, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, error: e.message }));
+      }
+    });
+    return;
+  }
+
+  if (url === '/api/contact/submit' && req.method === 'POST') {
+    let body = '';
+    req.on('data', chunk => body += chunk);
+    req.on('end', () => {
+      try {
+        const { name, contact, service, message } = JSON.parse(body || '{}');
+        const data = readDb();
+        data.inquiries = data.inquiries || [];
+        const item = {
+          id: 'INQ' + Date.now().toString().slice(-6),
+          name: String(name || 'Visitor').trim(),
+          contact: String(contact || '').trim(),
+          service: String(service || 'General Inquiry').trim(),
+          message: String(message || '').trim(),
+          status: 'NEW',
+          createdAt: new Date().toISOString()
+        };
+        data.inquiries.unshift(item);
+        writeDb(data);
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: true, inquiry: item }));
+      } catch (e) {
+        res.writeHead(500, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, error: e.message }));
+      }
+    });
+    return;
+  }
+
+  if (url === '/api/admin/inquiries' && req.method === 'GET') {
+    const data = readDb();
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ success: true, inquiries: data.inquiries || [] }));
+    return;
+  }
+
+  if (url === '/api/admin/inquiries/update' && req.method === 'POST') {
+    let body = '';
+    req.on('data', chunk => body += chunk);
+    req.on('end', () => {
+      try {
+        const { id, status } = JSON.parse(body || '{}');
+        const data = readDb();
+        const item = (data.inquiries || []).find(i => i.id === id);
+        if (!item) {
+          res.writeHead(404, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ success: false, error: 'Inquiry not found' }));
+          return;
+        }
+        item.status = status || 'RESOLVED';
+        writeDb(data);
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: true, inquiry: item }));
+      } catch (e) {
+        res.writeHead(500, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, error: e.message }));
+      }
+    });
+    return;
+  }
+
   // --- 8. Data Export & Analytics APIs ---
   // API: Export Full Database JSON Snapshot
   if (url === '/api/admin/export-data' && req.method === 'GET') {
