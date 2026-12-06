@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>EasyPay — Complete Native & Web Application</title>
+  <title>Ekta Pay — Complete Native & Web Application</title>
   <link rel="manifest" href="/manifest.json">
   <meta name="theme-color" content="#0F172A">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -119,14 +119,14 @@
                 ${uAvatarHtml}
               </div>
               <div class="ep-meet-right" style="width:62px;height:62px;border-radius:18px;background:#FFFFFF;padding:6px;box-shadow:0 10px 26px rgba(255,87,34,0.16);border:1px solid #FFE0B2;display:flex;align-items:center;justify-content:center;">
-                <img src="/images/ektapay_logo.png" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" style="width:100%;height:100%;object-fit:contain;border-radius:12px;" alt="EasyPay">
+                <img src="/images/ektapay_logo.png" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" style="width:100%;height:100%;object-fit:contain;border-radius:12px;" alt="Ekta Pay">
                 <div style="display:none;width:100%;height:100%;border-radius:12px;background:linear-gradient(135deg,#FF5722,#FF7043);color:#FFFFFF;align-items:center;justify-content:center;font-weight:900;font-size:20px;">E</div>
               </div>
             </div>
           </div>
 
           <div style="font-size:16px;font-weight:600;color:#475569;">Connecting you to</div>
-          <div style="font-family:var(--font-heading);font-size:20px;font-weight:900;color:#0F172A;margin-top:4px;">EasyPay Wealth</div>
+          <div style="font-family:var(--font-heading);font-size:20px;font-weight:900;color:#0F172A;margin-top:4px;">Ekta Pay Wealth</div>
         </div>
 
         <div style="text-align:center;border-top:1px dashed #E2E8F0;padding-top:16px;">
@@ -134,7 +134,7 @@
             <i class="fa-solid fa-shield-halved"></i>
           </div>
           <div style="font-size:13px;font-weight:700;color:#334155;">Up to ₹5 lakh is insured by DICGC</div>
-          <div style="font-size:11px;color:#94A3B8;margin-top:2px;">Secured by EasyPay Wealth Rail • 256-bit Encrypted</div>
+          <div style="font-size:11px;color:#94A3B8;margin-top:2px;">Secured by Ekta Pay Wealth Rail • 256-bit Encrypted</div>
         </div>`;
       document.body.appendChild(overlay);
 
@@ -1000,7 +1000,7 @@
       background: #0F172A;
     }
 
-    /* "Invest with EasyPay" Top 3 Cards (Screenshot 1) */
+    /* "Invest with Ekta Pay" Top 3 Cards (Screenshot 1) */
     .bonds-category-row {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -1851,7 +1851,7 @@
       100% { box-shadow: 0 0 16px rgba(245, 158, 11, 0.25); }
     }
 
-    /* "Why Invest with EasyPay" Cards (Screenshot 1) */
+    /* "Why Invest with Ekta Pay" Cards (Screenshot 1) */
     .why-invest-row {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -3470,7 +3470,7 @@
       color: #FFFFFF;
     }
 
-    /* Gradient Hero Card (EasyPay Orange) */
+    /* Gradient Hero Card (Ekta Pay Orange) */
     .purchase-hero-card {
       background: linear-gradient(135deg, #FF5722 0%, #FF7043 100%);
       border-radius: 24px;
@@ -4874,51 +4874,92 @@
        (SPLASH -> LOGIN -> 4-DIGIT OTP -> NEED HELP)
        ============================================================== -->
 
-  <!-- 1. Authentic Splash Screen (Screenshot 1) -->
-  <div class="ep-auth-fullscreen active" id="epSplashScreen" style="position: fixed; inset: 0; background: #FFFFFF; z-index: 999999; display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: 50px 24px 36px; box-sizing: border-box;" onclick="goToEasyPayLogin()">
-    <div style="height: 20px;"></div>
-    
-    <div class="ep-splash-center">
-      <div class="ep-splash-brand-row">
-        <svg class="ep-flame-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M18 70L62 16L56 46L86 42L36 88L44 58L18 70Z" fill="#FF5722"/>
-          <path d="M44 58L56 46L62 16L18 70L44 58Z" fill="#E64A19"/>
+  <!-- 1. Native Animated Ekta Pay Splash Screen -->
+  <div class="ep-auth-fullscreen active" id="epSplashScreen" style="position: fixed; inset: 0; background: linear-gradient(180deg, #FFFBF7 0%, #FFFFFF 48%, #FFF2E6 100%); z-index: 999999; display: flex; flex-direction: column; justify-content: space-between; align-items: center; overflow: hidden; box-sizing: border-box;" onclick="goToEasyPayLogin()">
+    <style>
+      @keyframes epEktaLogoPop { 0% { opacity: 0; transform: scale(0.72) translateY(14px); } 70% { opacity: 1; transform: scale(1.04) translateY(-2px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
+      @keyframes epWaveRise { 0% { opacity: 0; transform: translateY(28px); } 100% { opacity: 1; transform: translateY(0); } }
+      @keyframes epBarGrow { 0% { transform: scaleY(0); } 100% { transform: scaleY(1); } }
+      .ep-ekta-logo-anim { animation: epEktaLogoPop 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+      .ep-ekta-bottom-wave { animation: epWaveRise 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    </style>
+
+    <!-- Top-Left Flowing Orange Ribbon Accent -->
+    <svg viewBox="0 0 220 140" style="position: absolute; top: 0; left: 0; width: 200px; height: auto; pointer-events: none; opacity: 0.92;" fill="none">
+      <defs>
+        <linearGradient id="epTopRibbonGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#FF5722"/>
+          <stop offset="100%" stop-color="#FF9800" stop-opacity="0.15"/>
+        </linearGradient>
+      </defs>
+      <path d="M0 0 H170 C115 38 65 78 0 125 Z" fill="url(#epTopRibbonGrad)"/>
+      <path d="M0 0 H105 C62 32 32 62 0 92 Z" fill="#E64A19" opacity="0.65"/>
+    </svg>
+
+    <div style="height: 36px;"></div>
+
+    <!-- Center Brand Mark + Typed "Ekta Pay" + Typed "Invest • Transact • Grow" -->
+    <div style="position: relative; z-index: 3; text-align: center; padding: 0 24px; display: flex; flex-direction: column; align-items: center;">
+      <div class="ep-ekta-logo-anim" style="width: 112px; height: 96px; display: flex; align-items: center; justify-content: center; margin-bottom: 10px;">
+        <svg viewBox="0 0 120 105" style="width: 100%; height: 100%; filter: drop-shadow(0 10px 20px rgba(255,87,34,0.22));" fill="none">
+          <defs>
+            <linearGradient id="epMarkGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#FF9800"/>
+              <stop offset="55%" stop-color="#FF5722"/>
+              <stop offset="100%" stop-color="#E64A19"/>
+            </linearGradient>
+          </defs>
+          <!-- Stylized E Body -->
+          <path d="M26 20 C26 14 31 10 38 10 H82 C87 10 90 14 88 19 L84 29 C83 32 80 34 76 34 H46 L42 46 H70 C74 46 77 49 75 54 L72 62 C71 65 68 67 64 67 H38 L34 78 H76 C80 78 82 81 80 86 L77 93 C76 96 73 98 68 98 H26 C18 98 14 92 16 84 L26 20 Z" fill="url(#epMarkGrad)"/>
+          <!-- 3 Rising Growth Bars inside lower right -->
+          <rect x="46" y="75" width="7" height="12" rx="2" fill="#FFFFFF" opacity="0.95"/>
+          <rect x="57" y="69" width="7" height="18" rx="2" fill="#FFFFFF" opacity="0.95"/>
+          <rect x="68" y="62" width="7" height="25" rx="2" fill="#FFFFFF" opacity="0.95"/>
+          <!-- Upward Swoosh Arrow -->
+          <path d="M10 74 C32 84 72 64 102 18" stroke="#FF6D00" stroke-width="5.5" stroke-linecap="round"/>
+          <path d="M91 18 L107 10 L106 27 Z" fill="#FF6D00"/>
         </svg>
-        <div class="ep-splash-title">
-          <span id="epTypewriterText">EasyPay</span><span class="ep-typewriter-cursor"></span>
-        </div>
       </div>
+
+      <div style="font-family: var(--font-heading); font-size: 36px; font-weight: 900; letter-spacing: -0.8px; line-height: 1.1; min-height: 42px;">
+        <span id="epTypewriterText" style="color: #0F172A;"></span><span id="epTypewriterPay" style="color: #FF5722;"></span><span class="ep-typewriter-cursor" style="background:#FF5722;"></span>
+      </div>
+
+      <div id="epTaglineType" style="font-size: 13px; font-weight: 700; color: #334155; letter-spacing: 0.6px; margin-top: 8px; min-height: 20px;"></div>
     </div>
 
-    <div class="ep-splash-bottom">
-      <div class="ep-upi-support-wrap">
-        <div class="ep-upi-support-text">SUPPORTS</div>
-        <div style="display:flex; align-items:center; gap:4px;">
-          <span style="font-size: 24px; font-weight: 900; font-style: italic; color: #424242; letter-spacing: -1px;">UPI</span>
-          <svg width="18" height="20" viewBox="0 0 20 24" fill="none">
-            <path d="M4 22L16 2L12 2L0 22H4Z" fill="#FF9933"/>
-            <path d="M7 22L19 2L15 2L3 22H7Z" fill="#138808"/>
-          </svg>
-        </div>
-      </div>
-      <div class="ep-badges-row">
-        <div class="ep-badge-item">
-          <i class="fa-solid fa-circle-check" style="color: #00897B; font-size: 16px;"></i>
-          <span>PCI DSS<br>COMPLIANT</span>
-        </div>
-        <div class="ep-badge-item">
-          <i class="fa-solid fa-shield-halved" style="color: #424242; font-size: 16px;"></i>
-          <span>100%<br>SECURED</span>
-        </div>
-        <div class="ep-badge-item">
-          <i class="fa-solid fa-globe" style="color: #1976D2; font-size: 16px;"></i>
-          <span>ISO 27001<br>CERTIFIED</span>
-        </div>
-        <div class="ep-badge-item">
-          <i class="fa-solid fa-lock" style="color: #424242; font-size: 16px;"></i>
-          <span>256-BIT<br>ENCRYPTION</span>
-        </div>
-      </div>
+    <!-- Bottom Rising Growth Bars + Flowing Orange Waves -->
+    <div class="ep-ekta-bottom-wave" style="position: relative; width: 100%; max-width: 480px; height: 175px; pointer-events: none;">
+      <svg viewBox="0 0 400 175" preserveAspectRatio="none" style="width: 100%; height: 100%; display: block;" fill="none">
+        <defs>
+          <linearGradient id="epBottomWave1" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#FF9800" stop-opacity="0.35"/>
+            <stop offset="100%" stop-color="#FF5722" stop-opacity="0.88"/>
+          </linearGradient>
+          <linearGradient id="epBottomWave2" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#FF7043" stop-opacity="0.9"/>
+            <stop offset="100%" stop-color="#E64A19"/>
+          </linearGradient>
+          <linearGradient id="epBarColGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#FF6D00" stop-opacity="0.62"/>
+            <stop offset="100%" stop-color="#FF5722" stop-opacity="0.08"/>
+          </linearGradient>
+        </defs>
+        <!-- Soft Rising Bar Chart Silhouettes -->
+        <rect x="82"  y="108" width="18" height="58" rx="4" fill="url(#epBarColGrad)"/>
+        <rect x="112" y="96"  width="18" height="70" rx="4" fill="url(#epBarColGrad)"/>
+        <rect x="142" y="84"  width="18" height="82" rx="4" fill="url(#epBarColGrad)"/>
+        <rect x="172" y="72"  width="18" height="94" rx="4" fill="url(#epBarColGrad)"/>
+        <rect x="202" y="58"  width="18" height="108" rx="4" fill="url(#epBarColGrad)"/>
+        <rect x="232" y="44"  width="18" height="122" rx="4" fill="url(#epBarColGrad)"/>
+        <rect x="262" y="30"  width="18" height="136" rx="4" fill="url(#epBarColGrad)"/>
+        <!-- Rising Growth Arrow -->
+        <path d="M55 135 C140 120 225 75 298 16" stroke="#FF6D00" stroke-width="4" stroke-linecap="round" opacity="0.85"/>
+        <path d="M284 14 L305 8 L301 29 Z" fill="#FF6D00" opacity="0.9"/>
+        <!-- Flowing Bottom Orange Waves -->
+        <path d="M0 132 C105 95 215 155 400 92 L400 175 L0 175 Z" fill="url(#epBottomWave1)"/>
+        <path d="M0 148 C135 170 255 112 400 138 L400 175 L0 175 Z" fill="url(#epBottomWave2)"/>
+      </svg>
     </div>
   </div>
 
@@ -4930,7 +4971,7 @@
       </div>
 
       <div class="ep-auth-heading-box">
-        <div class="ep-auth-title">Get started with<br><span>EasyPay</span>!</div>
+        <div class="ep-auth-title">Get started with<br><span>Ekta Pay</span>!</div>
         <div class="ep-auth-subtitle">Fast, simple &amp; secure way to pay <i class="fa-solid fa-shield-halved" style="color:#FF5722; margin-left:4px;"></i></div>
       </div>
 
@@ -5066,7 +5107,7 @@
         <!-- Terms & Confirmation -->
         <div style="display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 14px; font-size: 12px; color: #64748B;">
           <input type="checkbox" id="epSignupTermsCheckbox" checked style="accent-color: #FF5722; width: 16px; height: 16px; cursor: pointer;">
-          <span>I confirm I am 18+ and agree to EasyPay</span>
+          <span>I confirm I am 18+ and agree to Ekta Pay</span>
         </div>
 
         <!-- Already have account link -->
@@ -5162,7 +5203,7 @@
           <i class="fa-solid fa-chevron-down" style="font-size: 12px; color: #757575; transition: transform 0.2s;"></i>
         </div>
         <div class="ep-faq-body">
-          Any valid Indian mobile number (+91) linked with an active SIM card can register on EasyPay. No initial documentation or KYC is required to get started.
+          Any valid Indian mobile number (+91) linked with an active SIM card can register on Ekta Pay. No initial documentation or KYC is required to get started.
         </div>
       </div>
 
@@ -5172,14 +5213,14 @@
           <i class="fa-solid fa-chevron-down" style="font-size: 12px; color: #757575; transition: transform 0.2s;"></i>
         </div>
         <div class="ep-faq-body">
-          Your EasyPay account is protected with 256-bit bank-grade encryption, PCI DSS compliance, and device-bound biometric authentication.
+          Your Ekta Pay account is protected with 256-bit bank-grade encryption, PCI DSS compliance, and device-bound biometric authentication.
         </div>
       </div>
 
       <div class="ep-support-banner">
         <div style="max-width: 220px;">
           <div style="font-size: 13px; font-weight: 700; color: #1A1A1A; margin-bottom: 4px;">Email our support team for further assistance. We're here to help!</div>
-          <button style="background: #FF5722; color: #FFFFFF; border: none; border-radius: 8px; padding: 8px 16px; font-size: 13px; font-weight: 700; margin-top: 10px; cursor: pointer;" onclick="showToast('Support request initiated. Email: support@easypay.in')">
+          <button style="background: #FF5722; color: #FFFFFF; border: none; border-radius: 8px; padding: 8px 16px; font-size: 13px; font-weight: 700; margin-top: 10px; cursor: pointer;" onclick="showToast('Support request initiated. Email: support@ektapay.in')">
             Write To Us
           </button>
         </div>
@@ -5200,14 +5241,14 @@
     <!-- HOME STICKY HEADER -->
     <!-- HOME STICKY HEADER (SCREENSHOT 3) -->
     <header class="app-header" id="homeMainHeader" style="background:#FFFFFF; border-bottom:1px solid #F0F0F0; padding:12px 16px; display:flex; align-items:center; justify-content:space-between; height:58px; box-sizing:border-box; position:sticky; top:0; z-index:500;">
-      <!-- Left: EasyPay Brand Logo and Text ONLY (No Hamburger / 3 lines) -->
+      <!-- Left: Ekta Pay Brand Logo and Text ONLY (No Hamburger / 3 lines) -->
       <div style="display:flex; align-items:center; gap:8px; cursor:pointer;" onclick="switchNavTab('home')">
         <svg width="28" height="28" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
           <path d="M22 68L56 18L54 44L78 40L38 84L42 56L22 68Z" fill="#FF5722"/>
           <path d="M42 56L54 44L56 18L22 68L42 56Z" fill="#E64A19"/>
           <path d="M54 44L78 40L38 84L42 56L54 44Z" fill="#FF7043"/>
         </svg>
-        <span style="font-family:var(--font-heading); font-size:20px; font-weight:800; color:#1A1A1A; letter-spacing:-0.3px;">EasyPay</span>
+        <span style="font-family:var(--font-heading); font-size:20px; font-weight:800; color:#1A1A1A; letter-spacing:-0.3px;">Ekta Pay</span>
       </div>
 
       <!-- Right: Search Icon and Notifications Icon ONLY (No NB) -->
@@ -5304,8 +5345,8 @@
           <!-- Bottom ID Strip (Reactive UPI ID removed as requested) -->
           <div class="fc-upi-id-row" style="border-top: 1px dashed #EEEEEE; padding-top: 8px;">
             <div style="display: flex; align-items: center; gap: 6px;">
-              <span id="homeUserUpiDisplay">XXXXXX8808@easypay</span>
-              <i class="fa-regular fa-copy" style="cursor: pointer; color: #FF5722;" onclick="copyToClipboard('9876548808@easypay'); showToast('UPI ID copied!')"></i>
+              <span id="homeUserUpiDisplay">XXXXXX8808@ektapay</span>
+              <i class="fa-regular fa-copy" style="cursor: pointer; color: #FF5722;" onclick="copyToClipboard('9876548808@ektapay'); showToast('UPI ID copied!')"></i>
             </div>
             <div style="display: flex; align-items: center; gap: 4px; color: #FF5722; font-weight: 700; cursor: pointer;" onclick="openQrCodeModal()">
               <span>My QR</span>
@@ -5421,7 +5462,7 @@
            ============================================================== -->
       <div id="viewGiftCards" style="display: none; padding-bottom: 105px; background: #F8FAFC;" class="gift-vouchers-container">
         
-        <!-- Unified EasyPay Orange Hero Header -->
+        <!-- Unified Ekta Pay Orange Hero Header -->
         <div style="background: linear-gradient(135deg, #FF5722 0%, #FF7043 100%); padding: 14px 16px 22px; color: #FFFFFF; border-radius: 0 0 22px 22px; margin-bottom: 14px; box-shadow: 0 4px 14px rgba(255,87,34,0.18); display: flex; align-items: center; justify-content: space-between;">
           <div style="display: flex; align-items: center; gap: 10px;">
             <span style="width: 36px; height: 36px; border-radius: 10px; background: rgba(255,255,255,0.22); color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 16px;">
@@ -5925,7 +5966,7 @@
            VIEW 3: BONDS TAB (STABLE MONEY REPLICA - ALL 4 SCREENSHOTS)
            ============================================================== -->
       <div id="viewBonds" style="display: none; padding-bottom: 0; background: #F8FAFC;">
-        <!-- Unified EasyPay Orange Hero Header -->
+        <!-- Unified Ekta Pay Orange Hero Header -->
         <div style="background: linear-gradient(135deg, #FF5722 0%, #FF7043 100%); padding: 14px 16px 22px; color: #FFFFFF; border-radius: 0 0 22px 22px; margin-bottom: 14px; box-shadow: 0 4px 14px rgba(255,87,34,0.18);">
           <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
             <div style="min-width: 0; flex: 1;">
@@ -6009,10 +6050,10 @@
           </button>
         </div>
 
-        <!-- 4. Highlighted "Why invest with EasyPay" Cards -->
+        <!-- 4. Highlighted "Why invest with Ekta Pay" Cards -->
         <div style="margin: 14px 16px; background: #FFF8F5; border: 1.5px solid #FFE0B2; border-radius: 18px; padding: 16px;">
           <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
-            <div style="font-family: var(--font-heading); font-size: 16px; font-weight: 900; color: #0F172A;">Why invest with EasyPay</div>
+            <div style="font-family: var(--font-heading); font-size: 16px; font-weight: 900; color: #0F172A;">Why invest with Ekta Pay</div>
             <span style="background: #FF5722; color: #FFFFFF; font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 999px;">100% Safe</span>
           </div>
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
@@ -6057,7 +6098,7 @@
            ============================================================== -->
       <div id="viewPassbook" class="view-panel" style="display: none; position: fixed; top: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; bottom: 0; z-index: 9999; background: #F8FAFC; overflow-y: auto; -webkit-overflow-scrolling: touch;">
         
-        <!-- EasyPay Orange Hero Header (Matches Home & Profile) -->
+        <!-- Ekta Pay Orange Hero Header (Matches Home & Profile) -->
         <div style="background: linear-gradient(135deg, #FF5722 0%, #FF7043 100%); padding: 14px 16px 26px; color: #FFFFFF; position: relative; z-index: 100;">
           <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
             <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
@@ -6309,12 +6350,12 @@
 
         <!-- Menu Group 3: App Information & Legal Policies (Screenshot 3 Request) -->
         <div class="profile-menu-group" style="margin-bottom:40px;">
-          <!-- 1. About EasyPay -->
+          <!-- 1. About Ekta Pay -->
           <div class="profile-menu-row" onclick="openAboutAppModal()">
             <div class="profile-menu-left">
               <div class="profile-menu-icon"><svg class="ep-svg-icon"><use href="#ep-ic-about"/></svg></div>
               <div class="profile-menu-text-wrap">
-                <span class="profile-menu-item-title">About EasyPay</span>
+                <span class="profile-menu-item-title">About Ekta Pay</span>
                 <span class="profile-menu-item-sub">Application overview & security credentials</span>
               </div>
             </div>
@@ -6455,7 +6496,7 @@
            PAY ANYONE / SEARCH CONTACTS & UPI ID (SCREENSHOT 2)
            ============================================================== -->
       <div class="view-panel" id="viewPayAnyone" style="display: none; position: fixed; top: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; bottom: 0; z-index: 9999; background: #F8FAFC; overflow-y: auto; -webkit-overflow-scrolling: touch;">
-        <!-- Unified EasyPay Orange Hero Header -->
+        <!-- Unified Ekta Pay Orange Hero Header -->
         <div style="background: linear-gradient(135deg, #FF5722 0%, #FF7043 100%); padding: 14px 16px 26px; color: #FFFFFF; position: relative; z-index: 100;">
           <div style="display: flex; align-items: center; gap: 12px;">
             <button onclick="closePayAnyoneView()" style="background: rgba(255,255,255,0.2); border: none; font-size: 16px; color: #FFFFFF; cursor: pointer; display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%;">
@@ -6490,7 +6531,7 @@
        DEDICATED FULL-SCREEN LUCKY DRAW PAGE (IMAGE 2 CRED STYLE)
        ============================================================== -->
   <div class="view-panel" id="viewLuckyDrawDedicated" style="display: none; position: fixed; top: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; bottom: 0; z-index: 9999; background: #F8FAFC; overflow-y: auto; -webkit-overflow-scrolling: touch; color: #0F172A;">
-    <!-- Unified EasyPay Orange Hero Header -->
+    <!-- Unified Ekta Pay Orange Hero Header -->
     <div style="background: linear-gradient(135deg, #FF5722 0%, #FF7043 100%); padding: 14px 16px 28px; color: #FFFFFF; position: relative; z-index: 100;">
       <div style="display: flex; align-items: center; justify-content: space-between;">
         <div style="display: flex; align-items: center; gap: 12px;">
@@ -6696,7 +6737,7 @@
            REFER & EARN — 10-LEVEL NETWORK & COMMISSION ENGINE
            ============================================================== -->
       <div class="view-panel" id="viewReferEarn" style="display: none; position: fixed; top: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; bottom: 0; z-index: 9999; background: #F8FAFC; overflow-y: auto; -webkit-overflow-scrolling: touch;">
-        <!-- EasyPay Orange Hero Header -->
+        <!-- Ekta Pay Orange Hero Header -->
         <div style="background: linear-gradient(135deg, #FF5722 0%, #FF7043 100%); padding: 14px 16px 28px; color: #FFFFFF; position: relative; z-index: 100;">
           <div style="display: flex; align-items: center; justify-content: space-between;">
             <div style="display: flex; align-items: center; gap: 12px;">
@@ -6791,7 +6832,7 @@
            PAYMENT DETAILS MANAGEMENT VIEW (SCREENSHOTS 8 & 9)
            ============================================================== -->
       <div class="view-panel" id="viewBankAccounts" style="display: none; position: fixed; top: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; bottom: 0; z-index: 9999; background: #F8FAFC; overflow-y: auto; -webkit-overflow-scrolling: touch;">
-        <!-- Unified EasyPay Orange Hero Header (Max-Width 480px) -->
+        <!-- Unified Ekta Pay Orange Hero Header (Max-Width 480px) -->
         <div style="background: linear-gradient(135deg, #FF5722 0%, #FF7043 100%); padding: 14px 16px 22px; color: #FFFFFF; display: flex; align-items: center; justify-content: space-between; position: relative; z-index: 100; width: 100%; box-sizing: border-box;">
           <div style="display: flex; align-items: center; gap: 12px;">
             <button onclick="closeBankAccountsView()" style="background: rgba(255,255,255,0.2); border: none; font-size: 16px; color: #FFFFFF; cursor: pointer; display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%;">
@@ -6824,7 +6865,7 @@
            VIEW: SET / RESET SECURITY PIN (USER REQUESTED DEDICATED VIEW)
            ============================================================== -->
       <div class="view-panel" id="viewResetPin" style="display: none; position: fixed; top: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; bottom: 0; z-index: 1000000; background: #F8FAFC; overflow-y: auto; -webkit-overflow-scrolling: touch;">
-        <!-- Unified EasyPay Orange Hero Header -->
+        <!-- Unified Ekta Pay Orange Hero Header -->
         <div style="background: linear-gradient(135deg, #FF5722 0%, #FF7043 100%); padding: 14px 16px 26px; color: #FFFFFF; position: relative; z-index: 100;">
           <div style="display: flex; align-items: center; justify-content: space-between;">
             <div style="display: flex; align-items: center; gap: 12px;">
@@ -6843,12 +6884,12 @@
         </div>
 
         <div style="padding: 0 16px 32px; margin-top: -14px; position: relative; z-index: 101;">
-          <!-- EasyPay Warm Security Card -->
+          <!-- Ekta Pay Warm Security Card -->
           <div style="background: #FFFFFF; border: 1.5px solid #FFE0B2; border-radius: 18px; padding: 18px; margin-bottom: 14px; box-shadow: 0 4px 16px rgba(255,87,34,0.08); text-align: center;">
             <div style="width: 52px; height: 52px; border-radius: 16px; background: #FFF3E0; border: 1px solid #FFCC80; display: flex; align-items: center; justify-content: center; font-size: 22px; color: #FF5722; margin: 0 auto 10px;">
               <i class="fa-solid fa-lock"></i>
             </div>
-            <div style="font-family: var(--font-heading); font-size: 17px; font-weight: 800; color: #0F172A; margin-bottom: 4px;">EasyPay Security PIN</div>
+            <div style="font-family: var(--font-heading); font-size: 17px; font-weight: 800; color: #0F172A; margin-bottom: 4px;">Ekta Pay Security PIN</div>
             <div style="font-size: 12px; color: #64748B; line-height: 1.4;">
               Your 4-digit PIN secures wallet debits, gift card purchases, withdrawals, and UPI transfers.
             </div>
@@ -6908,7 +6949,7 @@
            VIEW: MY ORDERS & VOUCHERS (AMAZON/FLIPKART STYLE TRACKING)
            ============================================================== -->
       <div class="view-panel" id="viewMyOrders" style="display: none; position: fixed; top: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; bottom: 0; z-index: 9999; background: #F8FAFC; overflow-y: auto; -webkit-overflow-scrolling: touch;">
-        <!-- Unified EasyPay Orange Hero Header -->
+        <!-- Unified Ekta Pay Orange Hero Header -->
         <div style="background: linear-gradient(135deg, #FF5722 0%, #FF7043 100%); padding: 14px 16px 24px; color: #FFFFFF; display: flex; align-items: center; justify-content: space-between; position: relative; z-index: 100; width: 100%; box-sizing: border-box;">
           <div style="display: flex; align-items: center; gap: 12px;">
             <button onclick="closeMyOrdersView()" style="background: rgba(255,255,255,0.2); border: none; font-size: 16px; color: #FFFFFF; cursor: pointer; display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%;">
@@ -6924,7 +6965,7 @@
           </button>
         </div>
 
-        <!-- Unified Floating Segmented Tab Bar (EasyPay Orange Active) -->
+        <!-- Unified Floating Segmented Tab Bar (Ekta Pay Orange Active) -->
         <div style="padding: 0 16px; margin-top: -14px; position: relative; z-index: 101;">
           <div style="background: #FFFFFF; padding: 5px; border-radius: 14px; border: 1px solid #F1F5F9; box-shadow: 0 4px 14px rgba(15,23,42,0.06); display: flex; gap: 6px;">
             <button id="tabBtnMallOrders" class="orders-tab-btn active" onclick="switchOrdersTab('mall')" style="flex: 1; padding: 10px 12px; border-radius: 10px; font-size: 13px; font-weight: 800; border: none; cursor: pointer; background: #FF5722; color: white;">
@@ -6951,12 +6992,12 @@
 
       <div class="view-panel" id="viewShopping" style="display: none; padding-bottom: 100px; background: #F8FAFC;">
         
-        <!-- Unified EasyPay Orange Hero Header -->
+        <!-- Unified Ekta Pay Orange Hero Header -->
         <div style="background: linear-gradient(135deg, #FF5722 0%, #FF7043 100%); padding: 14px 16px 16px; color: #FFFFFF; position: relative; z-index: 100; border-radius: 0 0 20px 20px; box-shadow: 0 4px 14px rgba(255,87,34,0.18);">
           <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
             <div style="font-family:var(--font-heading); font-size:19px; font-weight:800; color:#FFFFFF; display:flex; align-items:center; gap:8px;">
               <span style="width:32px; height:32px; border-radius:9px; background:rgba(255,255,255,0.22); display:inline-flex; align-items:center; justify-content:center; font-size:15px;"><i class="fa-solid fa-bag-shopping"></i></span>
-              EasyPay Mall
+              Ekta Pay Mall
             </div>
             <div style="display:flex; align-items:center; gap:12px;">
               <button onclick="openCartModal()" style="background:rgba(255,255,255,0.22); border:1px solid rgba(255,255,255,0.35); border-radius:50%; width:36px; height:36px; font-size:16px; color:#FFFFFF; cursor:pointer; position:relative; display:flex; align-items:center; justify-content:center;">
@@ -7174,7 +7215,7 @@
        BOND INVESTMENT BOOKING MODAL
        ============================================================== -->
   <div class="view-panel" id="bondBookingModal" style="display: none; position: fixed; top: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; bottom: 0; z-index: 10005; background: #F8FAFC; overflow-y: auto; -webkit-overflow-scrolling: touch;">
-    <!-- Unified EasyPay Orange Hero Header -->
+    <!-- Unified Ekta Pay Orange Hero Header -->
     <div style="background: linear-gradient(135deg, #FF5722 0%, #FF7043 100%); padding: 14px 16px 26px; color: #FFFFFF; position: relative; z-index: 100;">
       <div style="display: flex; align-items: center; justify-content: space-between;">
         <div style="display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1;">
@@ -7371,10 +7412,10 @@
   </div>
 
   <!-- =======================================================
-       DEDICATED ADD FUNDS PAGE (Full-Page EasyPay Orange/White UI)
+       DEDICATED ADD FUNDS PAGE (Full-Page Ekta Pay Orange/White UI)
        ======================================================= -->
   <div class="view-panel" id="addMoneyModal" style="display: none; position: fixed; top: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; bottom: 0; z-index: 10005; background: #F8FAFC; overflow-y: auto; -webkit-overflow-scrolling: touch;">
-    <!-- Unified EasyPay Orange Hero Header -->
+    <!-- Unified Ekta Pay Orange Hero Header -->
     <div style="background: linear-gradient(135deg, #FF5722 0%, #FF7043 100%); padding: 14px 16px 26px; color: #FFFFFF; position: relative; z-index: 100;">
       <div style="display: flex; align-items: center; justify-content: space-between;">
         <div style="display: flex; align-items: center; gap: 12px;">
@@ -7552,7 +7593,7 @@
           <input type="text" id="depProofUtrInput" placeholder="e.g. 983749281726 or TxID" style="width: 100%; box-sizing: border-box; border: 1.5px solid #CBD5E1; border-radius: 10px; padding: 11px 12px; font-size: 14px; font-weight: 700; color: #0F172A; outline: none; font-family: monospace; background: #F8FAFC;">
         </div>
 
-        <!-- Upload Screenshot Proof (Polished EasyPay Dropzone) -->
+        <!-- Upload Screenshot Proof (Polished Ekta Pay Dropzone) -->
         <div style="margin-bottom: 16px;">
           <label style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase; display: block; margin-bottom: 6px;">
             Upload Payment Receipt / Screenshot
@@ -7725,7 +7766,7 @@
 
       <!-- Pay ID with Eye Icon Toggle -->
       <div style="display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; color: #475569; font-weight: 600; margin-bottom: 12px;">
-        <span id="myQrPayIdText">xxxxxx3165@easypay</span>
+        <span id="myQrPayIdText">xxxxxx3165@ektapay</span>
         <i class="fa-regular fa-eye" id="myQrEyeIcon" style="cursor: pointer; color: #FF5722;" onclick="toggleMyQrMask()"></i>
       </div>
 
@@ -7773,7 +7814,7 @@
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
         <div style="font-size: 16px; font-weight: 800; color: #0F172A; display: flex; align-items: center; gap: 8px;">
           <i class="fa-solid fa-qrcode" style="color: #FF5722;"></i>
-          <span>Scan EasyPay / UPI QR</span>
+          <span>Scan Ekta Pay / UPI QR</span>
         </div>
         <button style="background:none; border:none; font-size:18px; color:#64748B; cursor:pointer;" onclick="closeQrScannerModal()">
           <i class="fa-solid fa-xmark"></i>
@@ -7793,7 +7834,7 @@
       </div>
 
       <div style="text-align: center; font-size: 12px; color: #64748B; margin-bottom: 16px; font-weight: 600;">
-        Align any EasyPay QR or standard UPI QR inside the frame to scan & pay automatically.
+        Align any Ekta Pay QR or standard UPI QR inside the frame to scan & pay automatically.
       </div>
 
       <!-- Actions Row: Upload from Gallery & Manual UPI -->
@@ -7837,10 +7878,10 @@
             <i class="fa-solid fa-circle-check" style="color: #10B981; font-size: 12px;"></i>
           </div>
           <div style="font-size: 11px; color: #64748B; font-weight: 600;" id="p2pRecipientPayId">
-            Pay ID: 9876543210@easypay
+            Pay ID: 9876543210@ektapay
           </div>
           <div style="font-size: 10px; color: #059669; font-weight: 700; margin-top: 2px;">
-            Verified EasyPay Customer
+            Verified Ekta Pay Customer
           </div>
         </div>
       </div>
@@ -7904,7 +7945,7 @@
         </div>
 
         <div style="font-size: 11px; color: #16A34A; font-weight: 700; margin-bottom: 20px;">
-          <i class="fa-solid fa-shield-halved" style="font-size: 10px;"></i> Secured by EasyPay 256-bit E-Pay PIN
+          <i class="fa-solid fa-shield-halved" style="font-size: 10px;"></i> Secured by Ekta Pay 256-bit E-Pay PIN
         </div>
 
         <!-- Numeric Keypad -->
@@ -7943,7 +7984,7 @@
           Payment Completed
         </div>
 
-        <!-- Dynamic Gift Voucher Details Card (EasyPay Orange Theme) -->
+        <!-- Dynamic Gift Voucher Details Card (Ekta Pay Orange Theme) -->
         <div id="pinSuccessVoucherCard" style="display: none; background: linear-gradient(135deg, #FF5722 0%, #FF7043 100%); border-radius: 16px; padding: 14px; color: white; text-align: left; margin-bottom: 16px; box-shadow: 0 6px 18px rgba(255, 87, 34, 0.25);">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
             <div style="font-size: 12px; font-weight: 800; color: #FFFFFF; letter-spacing: 0.5px;" id="pinVoucherBrandTag">GIFT VOUCHER ISSUED</div>
@@ -8002,7 +8043,7 @@
         Registration Required
       </div>
       <div style="font-size: 13.5px; color: #64748B; line-height: 1.5; margin-bottom: 20px;">
-        Mobile number <strong id="notRegisteredMobileText" style="color: #0F172A;">+91 XXXXXXXXXX</strong> is not registered with EasyPay. Please complete one-time registration to create your account and claim your ₹100 welcome bonus!
+        Mobile number <strong id="notRegisteredMobileText" style="color: #0F172A;">+91 XXXXXXXXXX</strong> is not registered with Ekta Pay. Please complete one-time registration to create your account and claim your ₹100 welcome bonus!
       </div>
       <div style="display: flex; flex-direction: column; gap: 10px;">
         <button style="width: 100%; background: linear-gradient(135deg, #FF5722 0%, #F4511E 100%); color: white; border: none; border-radius: 14px; padding: 13px; font-size: 15px; font-weight: 800; cursor: pointer; box-shadow: 0 4px 14px rgba(255,87,34,0.35);" onclick="proceedToSignupFromAlert()">
@@ -8031,7 +8072,7 @@
         </div>
         <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
           <span style="font-size: 12px; color: #64748B;">Recipient Pay ID</span>
-          <span style="font-size: 12px; font-weight: 700; color: #0F172A;" id="successModalPayId">9876543210@easypay</span>
+          <span style="font-size: 12px; font-weight: 700; color: #0F172A;" id="successModalPayId">9876543210@ektapay</span>
         </div>
         <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
           <span style="font-size: 12px; color: #64748B;">UTR / Ref Number</span>
@@ -8121,7 +8162,7 @@
     "email": "nirodbehera220@gmail.com",
     "emailVerified": false,
     "pincode": "751001",
-    "payId": "9876548808@easypay",
+    "payId": "9876548808@ektapay",
     "walletBalance": 5234.13,
     "cashbackEarned": 2198.39,
     "dailyInterestWallet": 0,
@@ -9098,10 +9139,10 @@
       "icon": "/assets/bachatpay/history/credit_history.png",
       "details": {
         "fromUser": "Nirod behera",
-        "fromPayId": "9876548808@easypay",
+        "fromPayId": "9876548808@ektapay",
         "fromUserId": "EPY98808",
         "toUser": "Rahul Sharma",
-        "toPayId": "9876543210@easypay",
+        "toPayId": "9876543210@ektapay",
         "utr": "EPY427592074",
         "note": "Test P2P"
       }
@@ -9118,10 +9159,10 @@
       "icon": "/assets/bachatpay/history/debit_history.png",
       "details": {
         "recipientName": "Rahul Sharma",
-        "recipientPayId": "9876543210@easypay",
+        "recipientPayId": "9876543210@ektapay",
         "recipientUserId": "EPY43210",
         "fromUser": "Nirod behera",
-        "fromPayId": "9876548808@easypay",
+        "fromPayId": "9876548808@ektapay",
         "fromUserId": "EPY98808",
         "utr": "EPY427592074",
         "note": "Test P2P"
@@ -9156,7 +9197,7 @@
       "details": {
         "recipient": "rahul@okhdfcbank",
         "utr": "UPI4424779482",
-        "note": "Paid via EasyPay"
+        "note": "Paid via Ekta Pay"
       }
     },
     {
@@ -9693,7 +9734,7 @@
     },
     {
       "id": "fd_card",
-      "title": "EasyPay FD Card Yield",
+      "title": "Ekta Pay FD Card Yield",
       "badge": "0.5% cashback",
       "rateText": "8.75% per month",
       "newRate": 8.75,
@@ -9942,7 +9983,7 @@
       "mobile": "9876548808",
       "maskedMobile": "xxxxxx8808",
       "email": "nirodbehera220@gmail.com",
-      "payId": "9876548808@easypay",
+      "payId": "9876548808@ektapay",
       "walletBalance": 5284.13,
       "securityPin": "1234",
       "bankName": "BANK OF INDIA",
@@ -9956,7 +9997,7 @@
       "mobile": "9876543210",
       "maskedMobile": "xxxxxx3210",
       "email": "rahul.sharma@gmail.com",
-      "payId": "9876543210@easypay",
+      "payId": "9876543210@ektapay",
       "walletBalance": 3500,
       "securityPin": "1234",
       "bankName": "HDFC BANK",
@@ -9970,7 +10011,7 @@
       "mobile": "9812345678",
       "maskedMobile": "xxxxxx5678",
       "email": "priya.patel@gmail.com",
-      "payId": "9812345678@easypay",
+      "payId": "9812345678@ektapay",
       "walletBalance": 1820,
       "securityPin": "1234",
       "bankName": "ICICI BANK",
@@ -9984,7 +10025,7 @@
       "mobile": "9899112233",
       "maskedMobile": "xxxxxx2233",
       "email": "amit.kumar@gmail.com",
-      "payId": "9899112233@easypay",
+      "payId": "9899112233@ektapay",
       "walletBalance": 2100,
       "securityPin": "1234",
       "bankName": "STATE BANK OF INDIA",
@@ -9998,7 +10039,7 @@
       "mobile": "9845012345",
       "maskedMobile": "xxxxxx2345",
       "email": "suresh.verma@gmail.com",
-      "payId": "9845012345@easypay",
+      "payId": "9845012345@ektapay",
       "walletBalance": 950,
       "securityPin": "1234",
       "bankName": "AXIS BANK",
@@ -10804,7 +10845,7 @@
         }
       } catch(e) {}
 
-      // On fresh app open while already logged in: Splash Screen -> EasyPay Lock Screen
+      // On fresh app open while already logged in: Splash Screen -> Ekta Pay Lock Screen
       if (!hasRunInitialAppLaunch) {
         hasRunInitialAppLaunch = true;
         const validTabs = ['home', 'giftcards', 'bonds', 'shopping', 'passbook', 'profile'];
@@ -10844,7 +10885,7 @@
       const lockScreen = document.getElementById('viewSecureAccess');
       if (lockScreen) lockScreen.style.display = 'none';
       if (typeof isAppLocked !== 'undefined') isAppLocked = false;
-      showToast('Logged out of EasyPay');
+      showToast('Logged out of Ekta Pay');
       setTimeout(() => {
         launchEasyPaySplash();
       }, 400);
@@ -10972,7 +11013,7 @@
           </div>
           <div class="how-to-step-item">
             <div class="how-to-step-num">3</div>
-            <div>Enter the 16-digit voucher code and PIN shown on your EasyPay receipt.</div>
+            <div>Enter the 16-digit voucher code and PIN shown on your Ekta Pay receipt.</div>
           </div>
           <div class="how-to-step-item">
             <div class="how-to-step-num">4</div>
@@ -11392,7 +11433,7 @@
         const tid = p.ticketId || genUniqueTicketId();
         _usedTicketSet.add(tid);
         return {
-          userName: p.userName || 'EasyPay User',
+          userName: p.userName || 'Ekta Pay User',
           ticketId: tid,
           chances: p.chances || [1, 2, 3, 4][Math.floor(Math.random() * 4)],
           isNew: false
@@ -11704,7 +11745,7 @@
           if (track) {
             track.innerHTML = data.sliders.map(s => `
               <div class="home-promo-slide-card" style="padding:0; overflow:hidden; border-radius:18px; background:#FF5722; cursor:pointer;" onclick="handleHomeSliderClick('${s.action || 'home'}')">
-                <img src="${s.imageUrl}" alt="${s.title || 'EasyPay Banner'}" style="width:100%; height:172px; object-fit:cover; display:block;">
+                <img src="${s.imageUrl}" alt="${s.title || 'Ekta Pay Banner'}" style="width:100%; height:172px; object-fit:cover; display:block;">
               </div>
             `).join('');
           }
@@ -11976,7 +12017,7 @@
       if (ann && ann.enabled && ann.title && !/dummy|test/i.test(ann.title)) {
         items.push({
           title: ann.title,
-          body: ann.subtitle || 'Official EasyPay update & announcement.',
+          body: ann.subtitle || 'Official Ekta Pay update & announcement.',
           time: 'Update',
           icon: 'fa-bullhorn',
           bg: '#FFF3E0',
@@ -11991,7 +12032,7 @@
         if (seenKeys.has(k)) return;
         seenKeys.add(k);
         items.push({
-          title: n.title || 'EasyPay Alert',
+          title: n.title || 'Ekta Pay Alert',
           body: n.body || n.message || '',
           time: (typeof formatShortTxnDate === 'function' ? formatShortTxnDate(n.timestamp || n.date) : 'Recent'),
           icon: n.icon || 'fa-bell',
@@ -12161,7 +12202,7 @@
             dropshipProducts.push({
               id: p.id,
               title: p.title,
-              brand: p.brand || p.title.split(' ')[0] || 'EasyPay',
+              brand: p.brand || p.title.split(' ')[0] || 'Ekta Pay',
               category: p.category || 'Electronics',
               price: Number(p.price) || 999,
               origPrice: Number(p.originalPrice) || (Number(p.price) * 2),
@@ -12932,7 +12973,7 @@
     }
 
     function executeProfessionalUpiPayment() {
-      const recipient = document.getElementById('upiSendRecipientInput').value.trim() || 'rahul@easypay';
+      const recipient = document.getElementById('upiSendRecipientInput').value.trim() || 'rahul@ektapay';
       const recipientName = document.getElementById('upiVerifiedName').innerText || 'Rahul Sharma';
       const amount = parseFloat(document.getElementById('upiSendAmountInput').value) || 500;
 
@@ -12943,7 +12984,7 @@
 
       closeModal('upiSendMoneyModal');
 
-      // Trigger authentic Freecharge/EasyPay orange arc spinner loader!
+      // Trigger authentic Freecharge/Ekta Pay orange arc spinner loader!
       openBizLoader('Transferring ₹' + amount.toLocaleString('en-IN') + ' via IMPS/UPI...', 1200, () => {
         // Show success modal
         const successModal = document.getElementById('upiTransferSuccessModal');
@@ -12984,7 +13025,7 @@
           body: JSON.stringify({
             recipient: recipient,
             amount: amount,
-            note: 'Paid via EasyPay',
+            note: 'Paid via Ekta Pay',
             type: 'UPI'
           })
         });
@@ -13106,7 +13147,7 @@
       id: 'EPY43210',
       name: 'Rahul Sharma',
       mobile: '9876543210',
-      payId: '9876543210@easypay'
+      payId: '9876543210@ektapay'
     };
     let currentP2pAmount = 500;
     let currentSecurityPin = '';
@@ -13293,8 +13334,8 @@
     function openQrCodeModal() {
       const u = appData.user || {};
       const fullName = u.name || 'Nirod Behera';
-      const payId = u.payId || (u.mobile ? (u.mobile + '@easypay') : '7013893165@easypay');
-      const maskedPayId = (u.maskedMobile || 'XXXXXX3165') + '@easypay';
+      const payId = u.payId || (u.mobile ? (u.mobile + '@ektapay') : '7013893165@ektapay');
+      const maskedPayId = (u.maskedMobile || 'XXXXXX3165') + '@ektapay';
       const initials = ((u.firstName?.[0] || u.name?.[0] || 'A') + (u.lastName?.[0] || (u.name?.split(' ')?.[1]?.[0] || 'K'))).toUpperCase();
 
       const nameEl = document.getElementById('myQrUserName');
@@ -13313,8 +13354,8 @@
     function toggleMyQrMask() {
       isMyQrMasked = !isMyQrMasked;
       const u = appData.user || {};
-      const payId = u.payId || '9876548808@easypay';
-      const maskedPayId = (u.maskedMobile || 'XXXXXX8808') + '@easypay';
+      const payId = u.payId || '9876548808@ektapay';
+      const maskedPayId = (u.maskedMobile || 'XXXXXX8808') + '@ektapay';
       const qrPayIdEl = document.getElementById('myQrPayIdText');
       const eyeIcon = document.getElementById('myQrEyeIcon');
       if (qrPayIdEl) qrPayIdEl.innerText = isMyQrMasked ? maskedPayId : payId;
@@ -13358,7 +13399,7 @@
     function promptGenerateQrWithAmount() {
       const amt = 500;
       const u = appData.user || {};
-      const payId = u.payId || '9876548808@easypay';
+      const payId = u.payId || '9876548808@ektapay';
       const fullName = u.name || 'Nirod behera';
       const upiUri = `upi://pay?pa=${payId}&pn=${encodeURIComponent(fullName)}&am=${amt}&cu=INR`;
       generateAndDisplayQr(upiUri, 'Amount: ₹' + amt);
@@ -13380,11 +13421,11 @@
 
     function shareMyQrCode() {
       const u = appData.user || {};
-      const payId = u.payId || '9876548808@easypay';
+      const payId = u.payId || '9876548808@ektapay';
       if (navigator.share) {
         navigator.share({
-          title: 'EasyPay QR Code',
-          text: 'Pay me on EasyPay using Pay ID: ' + payId
+          title: 'Ekta Pay QR Code',
+          text: 'Pay me on Ekta Pay using Pay ID: ' + payId
         }).catch(() => {});
       } else {
         navigator.clipboard.writeText(payId);
@@ -13547,7 +13588,7 @@
       options = options || {};
       const amt = options.amount || 500;
       const recName = options.recipientName || 'Twizitech Solution';
-      const recSubtitle = options.recipientSubtitle || '7013893165@easypay';
+      const recSubtitle = options.recipientSubtitle || '7013893165@ektapay';
       const initials = (recName.split(' ').map(w => w[0]).join('') || 'EP').slice(0, 2).toUpperCase();
 
       currentPendingPayment = {
@@ -13577,10 +13618,10 @@
       if (avatarEl) avatarEl.innerText = initials;
       if (btnText) btnText.innerText = 'Pay Securely ₹' + amt;
 
-      const userPayId = (appData.user && appData.user.payId) || 'xxxxxx8808@easypay';
-      const last4 = userPayId.replace('@easypay', '').slice(-4);
+      const userPayId = (appData.user && appData.user.payId) || 'xxxxxx8808@ektapay';
+      const last4 = userPayId.replace('@ektapay', '').slice(-4);
       const walletSub = document.getElementById('payFromWalletAccountSubtitle');
-      if (walletSub) walletSub.innerText = 'Pay ID: ····' + last4 + '@easypay';
+      if (walletSub) walletSub.innerText = 'Pay ID: ····' + last4 + '@ektapay';
 
       selectedPaySource = 'wallet';
       openModal('payFromSourceModal');
@@ -13907,7 +13948,7 @@
     function sharePaymentReceipt() {
       const utr = document.getElementById('pinSuccessUtrText')?.innerText || 'EPY123456';
       const amt = document.getElementById('pinSuccessAmountText')?.innerText || '₹280';
-      copyToClipboard('EasyPay Payment Receipt: ' + amt + ' successfully transferred. Ref UTR: ' + utr);
+      copyToClipboard('Ekta Pay Payment Receipt: ' + amt + ' successfully transferred. Ref UTR: ' + utr);
       showToast('Receipt details copied to clipboard!');
     }
 
@@ -13930,22 +13971,22 @@
         id: 'rahul_1',
         name: 'Rahul Sharma',
         mobile: '9876543210',
-        payId: '9876543210@easypay',
+        payId: '9876543210@ektapay',
         avatarBg: '#EFF6FF',
         avatarColor: '#2563EB',
         initials: 'RS',
-        sub: '9876543210@easypay',
+        sub: '9876543210@ektapay',
         defaultAmount: 500
       },
       {
         id: 'priya_1',
         name: 'Priya Patel',
         mobile: '9812345678',
-        payId: '9812345678@easypay',
+        payId: '9812345678@ektapay',
         avatarBg: '#FDF2F8',
         avatarColor: '#DB2777',
         initials: 'PP',
-        sub: '9812345678@easypay',
+        sub: '9812345678@ektapay',
         defaultAmount: 250
       }
     ];
@@ -14027,7 +14068,7 @@
                 <div style="font-size: 11px; color: #16A34A; font-weight: 700;">Verified UPI Recipient</div>
               </div>
             </div>
-            <button onclick="initiatePaymentToRecipient('+91 ' + '${q}', '${q}', '${q}@easypay', 250)" style="background: #FF5722; color: #FFFFFF; border: none; border-radius: 20px; padding: 8px 18px; font-size: 13px; font-weight: 800; cursor: pointer;">
+            <button onclick="initiatePaymentToRecipient('+91 ' + '${q}', '${q}', '${q}@ektapay', 250)" style="background: #FF5722; color: #FFFFFF; border: none; border-radius: 20px; padding: 8px 18px; font-size: 13px; font-weight: 800; cursor: pointer;">
               Pay
             </button>
           </div>
@@ -14042,7 +14083,7 @@
               </div>
               <div>
                 <div style="font-size: 15px; font-weight: 800; color: #0F172A;">${q}</div>
-                <div style="font-size: 11px; color: #16A34A; font-weight: 700;">Verified UPI / EasyPay ID</div>
+                <div style="font-size: 11px; color: #16A34A; font-weight: 700;">Verified UPI / Ekta Pay ID</div>
               </div>
             </div>
             <button onclick="initiatePaymentToRecipient('${q}', '', '${q}', 250)" style="background: #FF5722; color: #FFFFFF; border: none; border-radius: 20px; padding: 8px 18px; font-size: 13px; font-weight: 800; cursor: pointer;">
@@ -14052,7 +14093,7 @@
         `;
       } else {
         if (labelEl) labelEl.innerHTML = 'No matching contacts';
-        listEl.innerHTML = '<div style="text-align:center; padding: 28px 16px; color:#64748B; font-size:13px;">Enter a 10-digit mobile number or UPI ID (e.g. name@easypay) to send money.</div>';
+        listEl.innerHTML = '<div style="text-align:center; padding: 28px 16px; color:#64748B; font-size:13px;">Enter a 10-digit mobile number or UPI ID (e.g. name@ektapay) to send money.</div>';
       }
     }
 
@@ -14224,7 +14265,7 @@
       const u = appData.user || {};
       const myId = u.id || 'EPY98808';
       const link = window.location.origin + '/app?ref=' + myId;
-      const msg = encodeURIComponent("Hey! Join EasyPay using my referral link & earn cashback on your first deposit: " + link);
+      const msg = encodeURIComponent("Hey! Join Ekta Pay using my referral link & earn cashback on your first deposit: " + link);
       window.open('whatsapp://send?text=' + msg, '_system');
     }
 
@@ -14302,7 +14343,7 @@
         {
           id: 'pay_detail_2',
           type: 'upi',
-          upiId: '7013893165@easypay',
+          upiId: '7013893165@ektapay',
           holderName: 'NIROD BEHERA',
           isPrimary: false
         },
@@ -14687,7 +14728,7 @@
     function submitGenerateQrWithAmount() {
       const amtVal = parseFloat(document.getElementById('customQrAmountInput')?.value) || 500;
       const u = appData.user || {};
-      const payId = u.payId || '9876548808@easypay';
+      const payId = u.payId || '9876548808@ektapay';
       const fullName = u.name || 'Nirod behera';
       const upiUri = 'upi://pay?pa=' + payId + '&pn=' + encodeURIComponent(fullName) + '&am=' + amtVal + '&cu=INR';
       
@@ -14776,8 +14817,8 @@
       closeModal('qrScannerModal');
       try { playWebAudioTone(880, 0.2); } catch(e){}
 
-      let recipientPayId = '9876543210@easypay';
-      let recipientName = 'EasyPay Merchant';
+      let recipientPayId = '9876543210@ektapay';
+      let recipientName = 'Ekta Pay Merchant';
       let detectedAmount = 0;
 
       if (qrData.startsWith('upi://pay')) {
@@ -14849,10 +14890,10 @@
       closeModal('qrScannerModal');
     }
 
-    // Simulate scanning an EasyPay QR Code / User selection
+    // Simulate scanning an Ekta Pay QR Code / User selection
     async function simulateQrScanSuccess(query) {
       closeQrScannerModal();
-      openBizLoader('Verifying EasyPay Pay ID...', 800);
+      openBizLoader('Verifying Ekta Pay Pay ID...', 800);
 
       try {
         const res = await fetch(API_BASE + '/api/user/lookup?query=' + encodeURIComponent(query));
@@ -14868,7 +14909,7 @@
         activeP2pRecipient = {
           id: 'EPY43210',
           name: 'Rahul Sharma',
-          payId: query || '9876543210@easypay'
+          payId: query || '9876543210@ektapay'
         };
         setupP2pPaymentModal();
       }
@@ -14878,15 +14919,15 @@
     // Old prompt-based openSendMoneyModal removed. Now using professional bottom-sheet.
 
     function setupP2pPaymentModal() {
-      const rec = activeP2pRecipient || { name: 'Rahul Sharma', payId: '9876543210@easypay', id: 'EPY43210' };
+      const rec = activeP2pRecipient || { name: 'Rahul Sharma', payId: '9876543210@ektapay', id: 'EPY43210' };
       const nameEl = document.getElementById('p2pRecipientName');
       const payIdEl = document.getElementById('p2pRecipientPayId');
       const avatarEl = document.getElementById('p2pRecipientAvatar');
       const amtInput = document.getElementById('p2pAmountInput');
       const btn = document.getElementById('btnProceedP2p');
 
-      if (nameEl) nameEl.innerText = rec.name || 'EasyPay Recipient';
-      if (payIdEl) payIdEl.innerText = 'Pay ID: ' + (rec.payId || rec.mobile || '9876543210@easypay');
+      if (nameEl) nameEl.innerText = rec.name || 'Ekta Pay Recipient';
+      if (payIdEl) payIdEl.innerText = 'Pay ID: ' + (rec.payId || rec.mobile || '9876543210@ektapay');
       if (avatarEl) {
         const initials = (rec.name || 'EP').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
         avatarEl.innerText = initials || 'EP';
@@ -15006,11 +15047,11 @@
 
     // Submit P2P Transfer to Backend
     async function submitP2pTransfer() {
-      const note = document.getElementById('p2pNoteInput')?.value.trim() || 'Transferred via EasyPay';
+      const note = document.getElementById('p2pNoteInput')?.value.trim() || 'Transferred via Ekta Pay';
       const amount = currentP2pAmount || 500;
-      const rec = activeP2pRecipient || { name: 'Rahul Sharma', payId: '9876548808@easypay' };
+      const rec = activeP2pRecipient || { name: 'Rahul Sharma', payId: '9876548808@ektapay' };
 
-      openBizLoader('Authorizing EasyPay Transfer...', 900, async () => {
+      openBizLoader('Authorizing Ekta Pay Transfer...', 900, async () => {
         let successData = null;
         try {
           const res = await fetch(API_BASE + '/api/p2p/transfer', {
@@ -15061,7 +15102,7 @@
 
         if (amtEl) amtEl.innerText = '₹' + amount.toFixed(2);
         if (toEl) toEl.innerText = rec.name || 'Rahul Sharma';
-        if (payIdEl) payIdEl.innerText = rec.payId || '9876548808@easypay';
+        if (payIdEl) payIdEl.innerText = rec.payId || '9876548808@ektapay';
         if (utrEl) utrEl.innerText = utr;
 
         openModal('p2pSuccessModal');
@@ -15124,14 +15165,26 @@
       }
 
       const target = document.getElementById('epTypewriterText');
+      const targetPay = document.getElementById('epTypewriterPay');
+      const taglineEl = document.getElementById('epTaglineType');
       if (target) {
         target.innerText = '';
-        const brand = 'EasyPay';
+        if (targetPay) targetPay.innerText = '';
+        if (taglineEl) taglineEl.innerText = '';
+        const part1 = 'Ekta ';
+        const part2 = 'Pay';
+        const fullBrand = part1 + part2;
+        const tagline = 'Invest • Transact • Grow';
         let i = 0;
+        let j = 0;
         typewriterInterval = setInterval(() => {
-          if (i < brand.length) {
-            target.innerText += brand.charAt(i);
+          if (i < fullBrand.length) {
+            if (i < part1.length) target.innerText += fullBrand.charAt(i);
+            else if (targetPay) targetPay.innerText += fullBrand.charAt(i);
             i++;
+          } else if (j < tagline.length) {
+            if (taglineEl) taglineEl.innerText += tagline.charAt(j);
+            j++;
           } else {
             clearInterval(typewriterInterval);
             typewriterInterval = null;
@@ -15140,12 +15193,12 @@
               if (sp && (sp.classList.contains('active') || sp.style.display === 'flex')) {
                 finishEasyPaySplash();
               }
-            }, 700);
+            }, 650);
           }
-        }, 110);
+        }, 58);
       }
 
-      // Safety watchdog: after 2.0 seconds advance from splash to Lock Screen (if logged in) or Login
+      // Safety watchdog: advance smoothly after 2.6 seconds
       setTimeout(() => {
         const sp = document.getElementById('epSplashScreen');
         const login = document.getElementById('epLoginScreen');
@@ -15154,7 +15207,7 @@
             finishEasyPaySplash();
           }
         }
-      }, 2000);
+      }, 2600);
     }
 
     function finishEasyPaySplash() {
@@ -15453,7 +15506,7 @@
               if (result && result.user) {
                 localStorage.setItem('easypay_session_user', JSON.stringify(result.user));
               }
-              showToast('🎉 Login Successful! Welcome to EasyPay');
+              showToast('🎉 Login Successful! Welcome to Ekta Pay');
               await refreshUserDataAfterAuth();
               switchNavTab('home');
               checkAndShowHomeAnnouncement();
@@ -15569,8 +15622,8 @@
 
       signupFormData = {
         name,
-        email: email || (mobile + '@easypay.in'),
-        password: password || 'EasyPay@123',
+        email: email || (mobile + '@ektapay.in'),
+        password: password || 'Ekta Pay@123',
         mobile,
         referralCode,
         state: state || 'Maharashtra',
@@ -15629,7 +15682,7 @@
         const mobile = u.mobile || '7013893165';
         const masked = 'XXXXXX' + mobile.slice(-4);
         const upiEl = document.getElementById('homeUserUpiDisplay');
-        if (upiEl) upiEl.innerText = masked + '@easypay';
+        if (upiEl) upiEl.innerText = masked + '@ektapay';
 
         const profName = document.getElementById('profileUserName');
         if (profName) profName.innerText = name;
@@ -16451,7 +16504,7 @@
               <span style="background: #FF5722; color: #FFF; font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 4px;">PRIMARY</span>
             </div>
             <div style="font-size: 12px; color: #64748B; margin-top: 2px;">Savings A/C •••• 4291 • IFSC: SBIN0001234</div>
-            <div style="font-size: 11px; color: #059669; font-weight: 700; margin-top: 4px;">UPI ID: 9876548808@easypay</div>
+            <div style="font-size: 11px; color: #059669; font-weight: 700; margin-top: 4px;">UPI ID: 9876548808@ektapay</div>
           </div>
           <i class="fa-solid fa-circle-check" style="color: #FF5722; font-size: 20px;"></i>
         </div>
@@ -16627,7 +16680,7 @@
       const idEl = document.getElementById('p2pRecipientPayId');
       const amtEl = document.getElementById('p2pAmountInput');
       if (nameEl) nameEl.innerText = activeP2pRecipient.name;
-      if (idEl) idEl.innerText = activeP2pRecipient.id + '@easypay';
+      if (idEl) idEl.innerText = activeP2pRecipient.id + '@ektapay';
       if (amtEl) amtEl.value = '250';
       openModal('p2pPaymentModal');
     }
@@ -16751,7 +16804,7 @@
           galleryRow.style.display = 'none';
         }
       }
-      if (brandEl) brandEl.innerText = p.brand || (p.title ? p.title.split(' ')[0] : 'EasyPay Mall');
+      if (brandEl) brandEl.innerText = p.brand || (p.title ? p.title.split(' ')[0] : 'Ekta Pay Mall');
       if (titleEl) titleEl.innerText = p.title;
       const retEl = document.getElementById('pdBadgeReturn');
       if (retEl) retEl.innerText = p.returnPolicy || '7 Days Replacement';
@@ -16793,7 +16846,7 @@
         specsList.innerHTML = `
           <div style="display: flex; justify-content: space-between; border-bottom: 1px solid #F1F5F9; padding-bottom: 6px;">
             <span style="color: #64748B;">Brand</span>
-            <span style="font-weight: 700; color: #0F172A;">${p.brand || 'EasyPay'}</span>
+            <span style="font-weight: 700; color: #0F172A;">${p.brand || 'Ekta Pay'}</span>
           </div>
           <div style="display: flex; justify-content: space-between; border-bottom: 1px solid #F1F5F9; padding-bottom: 6px;">
             <span style="color: #64748B;">Category</span>
@@ -16830,7 +16883,7 @@
               <span style="font-weight: 700; font-size: 13px; color: #0F172A;">Sneha K. <span style="font-size: 10px; font-weight: 600; color: #059669; background: #DCFCE7; padding: 2px 6px; border-radius: 4px; margin-left: 4px;">Verified Buyer</span></span>
               <span style="color: #EAB308; font-size: 11px;">★★★★☆</span>
             </div>
-            <div style="font-size: 12px; color: #475569; line-height: 1.4;">"Best value for money on EasyPay Mall. Wallet payment was instant with zero hassle."</div>
+            <div style="font-size: 12px; color: #475569; line-height: 1.4;">"Best value for money on Ekta Pay Mall. Wallet payment was instant with zero hassle."</div>
           </div>
         `;
       }
@@ -17017,7 +17070,7 @@
           <div style="text-align: center; padding: 30px 10px;">
             <i class="fa-solid fa-cart-shopping" style="font-size: 36px; color: #CBD5E1; margin-bottom: 10px;"></i>
             <div style="font-size: 15px; font-weight: 700; color: #0F172A;">Your Cart is Empty</div>
-            <div style="font-size: 12px; color: #64748B; margin-top: 4px;">Explore EasyPay Mall & add trending items</div>
+            <div style="font-size: 12px; color: #64748B; margin-top: 4px;">Explore Ekta Pay Mall & add trending items</div>
           </div>
         `;
         if (subtotalEl) subtotalEl.innerText = '₹0';
@@ -17213,7 +17266,7 @@
           currentPendingPayment = {
             type: 'Mall Order',
             amount: payable,
-            recipientName: 'EasyPay Mall Store',
+            recipientName: 'Ekta Pay Mall Store',
             onPinVerified: async () => {
               window.__bypassCheckoutPinOnce = true;
               try {
@@ -17237,9 +17290,9 @@
               type: 'WALLET_DEBIT',
               category: 'Shopping',
               amount: payable,
-              title: 'Paid for EasyPay Mall Store Order',
-              recipientName: 'EasyPay Mall Store',
-              recipientQuery: 'mall@easypay',
+              title: 'Paid for Ekta Pay Mall Store Order',
+              recipientName: 'Ekta Pay Mall Store',
+              recipientQuery: 'mall@ektapay',
               utr: utrNum,
               userMobile: u.mobile || '7013893165',
               note: 'Mall Order: ' + shoppingCart.length + ' item(s)'
@@ -17263,7 +17316,7 @@
         discount: discount,
         total: payable,
         totalAmount: payable,
-        paymentMethod: selectedCheckoutPaymentMethod === 'wallet' ? 'EasyPay Wallet' : (selectedCheckoutPaymentMethod === 'upi' ? 'Instant UPI' : 'Cash on Delivery'),
+        paymentMethod: selectedCheckoutPaymentMethod === 'wallet' ? 'Ekta Pay Wallet' : (selectedCheckoutPaymentMethod === 'upi' ? 'Instant UPI' : 'Cash on Delivery'),
         deliveryAddress: { name, mobile: phone, address: street, city, state, pincode },
         shippingAddress: {
           fullName: name,
@@ -17418,18 +17471,18 @@
           <div style="text-align: center; padding: 40px 10px; background: #FFFFFF; border-radius: 16px; border: 1px solid #E2E8F0;">
             <i class="fa-solid fa-box-open" style="font-size: 36px; color: #CBD5E1; margin-bottom: 10px;"></i>
             <div style="font-size: 15px; font-weight: 700; color: #0F172A;">No Past Orders Yet</div>
-            <div style="font-size: 12px; color: #64748B; margin-top: 4px;">Orders placed in EasyPay Mall will appear here</div>
+            <div style="font-size: 12px; color: #64748B; margin-top: 4px;">Orders placed in Ekta Pay Mall will appear here</div>
           </div>
         `;
         return;
       }
 
       wrap.innerHTML = orders.map(ord => {
-        const items = ord.items && ord.items.length ? ord.items : [{ title: 'EasyPay Mall Item', img: 'https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=500&auto=format&fit=crop&q=60', quantity: 1, price: ord.total || 999 }];
+        const items = ord.items && ord.items.length ? ord.items : [{ title: 'Ekta Pay Mall Item', img: 'https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=500&auto=format&fit=crop&q=60', quantity: 1, price: ord.total || 999 }];
         const firstItem = items[0];
         const moreCount = items.length - 1;
         const dateStr = ord.createdAt ? new Date(ord.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Recent';
-        const methodDisplay = ord.paymentMethod === 'Wallet' || ord.paymentMethod === 'EasyPay Wallet' ? 'E-Pay Wallet' : (ord.paymentMethod || 'E-Pay Wallet');
+        const methodDisplay = ord.paymentMethod === 'Wallet' || ord.paymentMethod === 'Ekta Pay Wallet' ? 'E-Pay Wallet' : (ord.paymentMethod || 'E-Pay Wallet');
 
         return `
           <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 16px; box-shadow: 0 2px 6px rgba(0,0,0,0.02); margin-bottom: 12px;">
@@ -17510,7 +17563,7 @@
       }
 
       wrap.innerHTML = vouchers.map(v => {
-        const brandTitle = v.brand || v.brandName || v.name || 'EasyPay Gift Voucher';
+        const brandTitle = v.brand || v.brandName || v.name || 'Ekta Pay Gift Voucher';
         const codeStr = v.voucherCode || v.code || 'EPY-VCH-84920';
         const valAmt = v.amount || v.faceValue || 100;
         const pDate = v.purchasedAt ? new Date(v.purchasedAt).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true }) : 'Recently Purchased';
@@ -18150,11 +18203,11 @@
           const cred = await navigator.credentials.create({
             publicKey: {
               challenge: randomChallengeBytes(),
-              rp: { name: 'EasyPay Secure Access' },
+              rp: { name: 'Ekta Pay Secure Access' },
               user: {
                 id: uidBytes,
-                name: String(u.mobile || 'user@easypay'),
-                displayName: String(u.name || 'EasyPay User')
+                name: String(u.mobile || 'user@ektapay'),
+                displayName: String(u.name || 'Ekta Pay User')
               },
               pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
               authenticatorSelection: {
@@ -18207,7 +18260,7 @@
       isAppLocked = false;
       const lockScreen = document.getElementById('viewSecureAccess');
       if (lockScreen) lockScreen.style.display = 'none';
-      showToast(msg || 'Welcome back to EasyPay!');
+      showToast(msg || 'Welcome back to Ekta Pay!');
     }
 
     // =======================================================
@@ -18305,13 +18358,13 @@
     </div>
   </div>
 
-  <!-- EasyPay Shopping Cart Modal (User Requested: Coupon Code & Proceed to Checkout) -->
+  <!-- Ekta Pay Shopping Cart Modal (User Requested: Coupon Code & Proceed to Checkout) -->
   <div class="modal-overlay" id="easyPayCartModal" style="align-items: flex-end; z-index: 10005;">
     <div class="modal-sheet" style="border-radius: 24px 24px 0 0; padding: 20px; max-height: 90vh;">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
         <div style="font-size: 17px; font-weight: 800; color: #0F172A; display: flex; align-items: center; gap: 8px;">
           <i class="fa-solid fa-bag-shopping" style="color: #FF5722;"></i>
-          <span>EasyPay Mall Cart</span>
+          <span>Ekta Pay Mall Cart</span>
         </div>
         <button style="background:none; border:none; font-size:18px; color:#64748B; cursor:pointer;" onclick="closeModal('easyPayCartModal')">
           <i class="fa-solid fa-xmark"></i>
@@ -18347,7 +18400,7 @@
         </div>
         <div style="display: flex; justify-content: space-between; font-size: 13px; color: #059669; margin-bottom: 6px;">
           <span>Delivery Charges</span>
-          <span>FREE (EasyPay Super Saver)</span>
+          <span>FREE (Ekta Pay Super Saver)</span>
         </div>
         <div style="display: flex; justify-content: space-between; font-size: 15px; font-weight: 800; color: #0F172A; border-top: 1px dashed #CBD5E1; padding-top: 8px;">
           <span>Total Payable</span>
@@ -18369,7 +18422,7 @@
        DEDICATED FULL-PAGE E-COMMERCE CHECKOUT (USER REQUESTED - NO POPUP)
        ============================================================== -->
   <div class="view-panel" id="viewEcommerceCheckout" style="display: none; position: fixed; top: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; bottom: 0; z-index: 9999; background: #F8FAFC; overflow-y: auto; -webkit-overflow-scrolling: touch;">
-    <!-- Unified EasyPay Orange Hero Header -->
+    <!-- Unified Ekta Pay Orange Hero Header -->
     <div id="checkoutTopBar" style="background: linear-gradient(135deg, #FF5722 0%, #FF7043 100%); padding: 14px 16px 20px; color: #FFFFFF; display: flex; align-items: center; justify-content: space-between; position: relative; z-index: 100; width: 100%; box-sizing: border-box;">
       <div style="display: flex; align-items: center; gap: 12px;">
         <button onclick="closeEcommerceCheckoutView()" style="background: rgba(255,255,255,0.2); border: none; font-size: 16px; color: #FFFFFF; cursor: pointer; display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%;">
@@ -18477,7 +18530,7 @@
         </div>
 
         <div style="display: flex; flex-direction: column; gap: 12px;">
-          <!-- Option 1: EasyPay Wallet -->
+          <!-- Option 1: Ekta Pay Wallet -->
           <label class="checkout-pay-opt" style="display: flex; align-items: center; justify-content: space-between; background: #FFFFFF; border: 1.5px solid #FF5722; border-radius: 14px; padding: 14px; cursor: pointer;">
             <div style="display: flex; align-items: center; gap: 12px;">
               <input type="radio" name="checkoutPayMethod" value="wallet" checked onchange="updateSelectedCheckoutMethod('wallet')" style="accent-color: #FF5722; width: 18px; height: 18px;">
@@ -18734,7 +18787,7 @@
           </div>
           <div>
             <div style="font-size: 14px; font-weight: 800; color: #0F172A;" id="payFromRecipientName">Rahul Sharma</div>
-            <div style="font-size: 11px; color: #64748B;" id="payFromRecipientSubtitle">9876543210@easypay</div>
+            <div style="font-size: 11px; color: #64748B;" id="payFromRecipientSubtitle">9876543210@ektapay</div>
           </div>
         </div>
         <div style="font-size: 17px; font-weight: 900; color: #0F172A;" id="payFromAmountDisplay">₹500</div>
@@ -18754,7 +18807,7 @@
                 <span style="font-size: 10px; background: #DCFCE7; color: #15803D; padding: 1px 6px; border-radius: 10px; font-weight: 700;">Active</span>
               </div>
               <div style="font-size: 12px; color: #64748B; font-weight: 600; margin-top: 2px;" id="payFromWalletAccountSubtitle">
-                Pay ID: ····8808@easypay
+                Pay ID: ····8808@ektapay
               </div>
               <div style="margin-top: 4px;">
                 <button type="button" onclick="checkWalletBalanceInline(this)" style="background: none; border: none; font-size: 12px; font-weight: 700; color: #0052CC; cursor: pointer; padding: 0; text-decoration: underline;">
@@ -18928,7 +18981,7 @@
            FULL-SCREEN PRODUCT DETAILS VIEW (E-COMMERCE)
            ============================================================== -->
       <div id="viewProductDetails" style="display: none; position: fixed; top: 0; left: 0; right: 0; margin: 0 auto; width: 100%; max-width: 480px; bottom: 0; z-index: 9999; background: #F8FAFC; flex-direction: column; overflow: hidden;">
-        <!-- Unified EasyPay Orange Hero Header -->
+        <!-- Unified Ekta Pay Orange Hero Header -->
         <div style="background: linear-gradient(135deg, #FF5722 0%, #FF7043 100%); padding: 14px 16px 16px; color: #FFFFFF; display: flex; align-items: center; justify-content: space-between; position: relative; z-index: 100; flex-shrink: 0;">
           <div style="display: flex; align-items: center; gap: 12px; min-width: 0;">
             <button onclick="closeProductDetailsView()" style="background: rgba(255,255,255,0.2); border: none; font-size: 16px; color: #FFFFFF; cursor: pointer; display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;">
@@ -19155,16 +19208,16 @@
        ======================================================= -->
   <div id="viewSecureAccess" style="position: fixed; top: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; height: 100%; background: #F8FAFC; z-index: 999999; display: none; flex-direction: column; font-family: var(--font-body); color: #0F172A; box-sizing: border-box; overflow-y: auto;">
     
-    <!-- Top Orange Hero Banner (Matches EasyPay Profile Page Theme) -->
+    <!-- Top Orange Hero Banner (Matches Ekta Pay Profile Page Theme) -->
     <div style="background: linear-gradient(135deg, #FF5722 0%, #FF7043 100%); padding: 18px 18px 34px; color: #FFFFFF; position: relative; flex-shrink: 0;">
       <!-- Top Bar (No Back Button; Centered Secure Pill + Help Button) -->
       <div style="display: flex; align-items: center; justify-content: space-between; width: 100%; margin-bottom: 14px;">
         <div style="width: 34px;"></div>
         <div style="background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.35); border-radius: 999px; padding: 6px 14px; font-size: 12px; font-weight: 800; display: flex; align-items: center; gap: 6px; letter-spacing: 0.3px;">
           <span style="width: 8px; height: 8px; border-radius: 50%; background: #00E676; box-shadow: 0 0 8px #00E676;"></span>
-          EasyPay Secure Access
+          Ekta Pay Secure Access
         </div>
-        <div style="width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; cursor: pointer;" onclick="showToast('Secure PIN protects your EasyPay wallet & transactions.')">
+        <div style="width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; cursor: pointer;" onclick="showToast('Secure PIN protects your Ekta Pay wallet & transactions.')">
           <i class="fa-solid fa-question" style="font-size: 14px;"></i>
         </div>
       </div>
@@ -19186,7 +19239,7 @@
       </div>
     </div>
 
-    <!-- Clean White Card Body (Matches EasyPay App Cards) -->
+    <!-- Clean White Card Body (Matches Ekta Pay App Cards) -->
     <div style="background: #FFFFFF; border-radius: 24px 24px 0 0; margin-top: -18px; padding: 20px 20px 24px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 -4px 18px rgba(0,0,0,0.06); position: relative; z-index: 2;">
       <div>
         <!-- 3 Access Method Segmented Tabs -->
@@ -19205,8 +19258,8 @@
         <!-- Content Mode 1: 4-Digit MPIN Keypad -->
         <div id="lockMode_mpin">
           <div style="text-align: center; margin-bottom: 14px;">
-            <div style="font-size: 16px; font-weight: 800; color: #0F172A;">Enter 4-Digit EasyPay MPIN</div>
-            <div style="font-size: 12px; color: #64748B; margin-top: 2px;">Secure Access to your EasyPay account</div>
+            <div style="font-size: 16px; font-weight: 800; color: #0F172A;">Enter 4-Digit Ekta Pay MPIN</div>
+            <div style="font-size: 12px; color: #64748B; margin-top: 2px;">Secure Access to your Ekta Pay account</div>
           </div>
 
           <!-- 4 PIN Entry Boxes -->
@@ -19238,7 +19291,7 @@
         <!-- Content Mode 2: Face ID Scan -->
         <div id="lockMode_face" style="display: none; text-align: center; padding: 24px 0;">
           <div style="font-size: 16px; font-weight: 800; color: #0F172A; margin-bottom: 6px;">Biometric Verification</div>
-          <div style="font-size: 12px; color: #64748B; margin-bottom: 24px;">Scan your face to access EasyPay securely</div>
+          <div style="font-size: 12px; color: #64748B; margin-bottom: 24px;">Scan your face to access Ekta Pay securely</div>
           <div style="width: 116px; height: 116px; border-radius: 50%; border: 3px dashed #FF5722; background: #FFF3E0; margin: 0 auto 20px; display: flex; align-items: center; justify-content: center; font-size: 46px; color: #FF5722; cursor: pointer;" onclick="triggerFaceIdScan()">
             <i class="fa-regular fa-face-smile"></i>
           </div>
@@ -19272,18 +19325,18 @@
   </div>
 
 
-  <!-- About EasyPay Modal -->
+  <!-- About Ekta Pay Modal -->
   <div class="modal-overlay" id="modalAboutApp" style="z-index: 10006; align-items: flex-end;">
     <div class="modal-sheet" style="border-radius: 24px 24px 0 0; padding: 22px 20px 30px; max-height: 85vh; overflow-y: auto;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
         <div style="display:flex; align-items:center; gap:8px; font-size:17px; font-weight:800; color:#0F172A;">
-          <i class="fa-solid fa-circle-info" style="color:#FF5722;"></i> About EasyPay
+          <i class="fa-solid fa-circle-info" style="color:#FF5722;"></i> About Ekta Pay
         </div>
         <button style="background:none; border:none; font-size:18px; color:#64748B; cursor:pointer;" onclick="closeModal('modalAboutApp')"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div style="text-align:center; padding:16px 0; border-bottom:1px solid #F1F5F9; margin-bottom:16px;">
         <div style="width:64px; height:64px; border-radius:16px; background:linear-gradient(135deg, #FF5722, #FF7043); color:white; display:inline-flex; align-items:center; justify-content:center; font-size:28px; font-weight:900; margin-bottom:10px;">EP</div>
-        <div style="font-size:18px; font-weight:900; color:#0F172A;">EasyPay Enterprise</div>
+        <div style="font-size:18px; font-weight:900; color:#0F172A;">Ekta Pay Enterprise</div>
         <div style="font-size:12px; color:#64748B; margin-top:2px;">Version 3.4.1 (Stable Release 2026)</div>
         <div style="display:flex; justify-content:center; gap:6px; margin-top:8px;">
           <span class="badge badge-green"><i class="fa-solid fa-shield"></i> ISO 27001 Certified</span>
@@ -19291,7 +19344,7 @@
         </div>
       </div>
       <div style="font-size:13px; color:#334155; line-height:1.6;">
-        <p style="margin-bottom:10px;">EasyPay is India's premier digital financial ecosystem offering seamless P2P UPI transfers, high-yield digital fixed deposits, verified brand gift vouchers (Woohoo / Hubble), and direct e-commerce shopping with instant wallet settlement.</p>
+        <p style="margin-bottom:10px;">Ekta Pay is India's premier digital financial ecosystem offering seamless P2P UPI transfers, high-yield digital fixed deposits, verified brand gift vouchers (Woohoo / Hubble), and direct e-commerce shopping with instant wallet settlement.</p>
         <p style="margin-bottom:10px;">All consumer balances are protected under RBI PPI guidelines and insured up to ₹5,00,000 per user by DICGC participating partner rails.</p>
       </div>
     </div>
@@ -19312,7 +19365,7 @@
         <h4 style="margin:12px 0 4px; color:#0F172A;">2. Wallet Balances & Deposits</h4>
         <p style="margin-bottom:10px;">Deposits via UPI, Bank Transfer, or USDT are subject to admin UTR confirmation. Approved funds are instantly credited to the user's primary wallet.</p>
         <h4 style="margin:12px 0 4px; color:#0F172A;">3. E-Commerce Purchases & Vouchers</h4>
-        <p style="margin-bottom:10px;">Products purchased on EasyPay Mall include standard brand warranty. Digital gift vouchers are delivered instantly upon purchase.</p>
+        <p style="margin-bottom:10px;">Products purchased on Ekta Pay Mall include standard brand warranty. Digital gift vouchers are delivered instantly upon purchase.</p>
       </div>
     </div>
   </div>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>EasyPay Admin Login — Control Console</title>
+  <title>Ekta Pay Admin Login — Control Console</title>
   
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1416,7 +1416,7 @@
           <label class="login-form-label">Administrator ID / Email</label>
           <div class="login-input-wrap">
             <i class="fa-solid fa-user-shield login-input-icon"></i>
-            <input type="text" id="adminUsernameInput" class="login-input" placeholder="admin@easypay.com" required autocomplete="username">
+            <input type="text" id="adminUsernameInput" class="login-input" placeholder="admin@ektapay.com" required autocomplete="username">
           </div>
         </div>
 
@@ -1526,7 +1526,7 @@
           </button>
         </li>
 
-        <div class="nav-group-label">EasyPay Mall E-Commerce</div>
+        <div class="nav-group-label">Ekta Pay Mall E-Commerce</div>
         <li>
           <button class="nav-btn" onclick="switchTab('products')">
             <i class="fa-solid fa-boxes-stacked"></i>
@@ -1623,7 +1623,7 @@
       <div class="sidebar-footer">
         <div>
           <div style="color: #94A3B8; font-weight: 700;">Local Rail Online</div>
-          <div style="font-size: 10px;">Port 5000 • EasyPay</div>
+          <div style="font-size: 10px;">Port 5000 • Ekta Pay</div>
         </div>
         <button class="btn-logout" onclick="adminLogout()" title="End Admin Session">
           <i class="fa-solid fa-right-from-bracket"></i>
@@ -2362,11 +2362,11 @@
                 </div>
                 <div class="form-group" style="margin-bottom: 12px;">
                   <label>Authorized Counter Name</label>
-                  <input type="text" id="cfgCashAgent" value="EasyPay Authorized Cashier & Agent Counter" style="width:100%; padding:9px 12px; border-radius:8px; border:1px solid #CBD5E1;">
+                  <input type="text" id="cfgCashAgent" value="Ekta Pay Authorized Cashier & Agent Counter" style="width:100%; padding:9px 12px; border-radius:8px; border:1px solid #CBD5E1;">
                 </div>
                 <div class="form-group" style="margin-bottom: 12px;">
                   <label>Center / Office Address</label>
-                  <input type="text" id="cfgCashAddress" value="Shop 14, EasyPay Hub, Andheri Link Road, Mumbai 400053" style="width:100%; padding:9px 12px; border-radius:8px; border:1px solid #CBD5E1;">
+                  <input type="text" id="cfgCashAddress" value="Shop 14, Ekta Pay Hub, Andheri Link Road, Mumbai 400053" style="width:100%; padding:9px 12px; border-radius:8px; border:1px solid #CBD5E1;">
                 </div>
                 <div class="form-group" style="margin-bottom: 12px;">
                   <label>Authorized Phone Number</label>
@@ -2445,11 +2445,11 @@
               <div class="form-row-2">
                 <div class="form-group">
                   <label>Application Name</label>
-                  <input type="text" id="settingAppName" value="EasyPay">
+                  <input type="text" id="settingAppName" value="Ekta Pay">
                 </div>
                 <div class="form-group">
                   <label>Platform Enterprise Title</label>
-                  <input type="text" id="settingPlatformName" value="EasyPay Enterprise Control">
+                  <input type="text" id="settingPlatformName" value="Ekta Pay Enterprise Control">
                 </div>
               </div>
 
@@ -2460,7 +2460,7 @@
                 </div>
                 <div class="form-group">
                   <label>Support Email Address</label>
-                  <input type="email" id="settingSupportEmail" value="support@easypay.in">
+                  <input type="email" id="settingSupportEmail" value="support@ektapay.in">
                 </div>
               </div>
 
@@ -2472,7 +2472,7 @@
               <div class="form-row-2">
                 <div class="form-group">
                   <label>UPI Handle Domain</label>
-                  <input type="text" id="settingUpiDomain" value="@easypay">
+                  <input type="text" id="settingUpiDomain" value="@ektapay">
                 </div>
                 <div class="form-group">
                   <label>Platform Commission Margin (%)</label>
@@ -2961,7 +2961,7 @@
           <div class="panel-card">
             <div class="card-head">
               <div>
-                <div class="card-title">EasyPay Mall Product Catalog Management</div>
+                <div class="card-title">Ekta Pay Mall Product Catalog Management</div>
                 <div class="card-subtitle">Manage products, modify pricing, descriptions, stock availability, and specifications in real-time</div>
               </div>
               <button class="btn-topbar primary" onclick="openAddProductModal()">
@@ -3146,12 +3146,12 @@
           </div>
           <div>
             <span style="color: #64748B; font-size: 11px; text-transform: uppercase; font-weight: 700; display: block;">PayID / Handle</span>
-            <code id="dossierFieldPayId" style="color: #2563EB; font-weight: 700;">9876548808@easypay</code>
+            <code id="dossierFieldPayId" style="color: #2563EB; font-weight: 700;">9876548808@ektapay</code>
           </div>
           <div>
             <span style="color: #64748B; font-size: 11px; text-transform: uppercase; font-weight: 700; display: block;">Account Password</span>
             <div style="display: flex; align-items: center; gap: 6px; margin-top: 2px;">
-              <input type="password" id="dossierFieldPassword" value="EasyPay@8808" readonly style="width: 110px; padding: 4px 6px; font-size: 12px; border: 1px solid #CBD5E1; border-radius: 4px; background: #F8FAFC;">
+              <input type="password" id="dossierFieldPassword" value="Ekta Pay@8808" readonly style="width: 110px; padding: 4px 6px; font-size: 12px; border: 1px solid #CBD5E1; border-radius: 4px; background: #F8FAFC;">
               <button type="button" class="action-btn" onclick="toggleDossierVisibility('dossierFieldPassword', this)" title="Toggle view"><i class="fa-solid fa-eye"></i></button>
             </div>
           </div>
@@ -3626,7 +3626,7 @@
         <div class="form-row-2">
           <div class="form-group">
             <label>Brand Name</label>
-            <input type="text" id="productBrandInput" placeholder="e.g. boAt, JBL, EasyPay">
+            <input type="text" id="productBrandInput" placeholder="e.g. boAt, JBL, Ekta Pay">
           </div>
           <div class="form-group">
             <label>Product Badge</label>
@@ -3879,8 +3879,8 @@
 
     // 1-Click Demo Credential Autofill
     function fillDemoCreds() {
-      document.getElementById('adminUsernameInput').value = 'admin@easypay.com';
-      document.getElementById('adminPasswordInput').value = 'EasyPay@Admin2026';
+      document.getElementById('adminUsernameInput').value = 'admin@ektapay.com';
+      document.getElementById('adminPasswordInput').value = 'Ekta Pay@Admin2026';
       showToast('✅ Demo Credentials Filled! Click Authenticate.');
     }
 
@@ -4200,8 +4200,8 @@
       if (document.getElementById('cfgBankIfsc')) document.getElementById('cfgBankIfsc').value = bank.ifscCode || 'KKBK0000958';
       if (document.getElementById('cfgBankBranch')) document.getElementById('cfgBankBranch').value = bank.branch || 'Nariman Point, Mumbai';
 
-      if (document.getElementById('cfgCashAgent')) document.getElementById('cfgCashAgent').value = cash.agentName || 'EasyPay Authorized Cashier & Agent Counter';
-      if (document.getElementById('cfgCashAddress')) document.getElementById('cfgCashAddress').value = cash.officeAddress || 'Shop 14, EasyPay Hub, Andheri Link Road, Mumbai 400053';
+      if (document.getElementById('cfgCashAgent')) document.getElementById('cfgCashAgent').value = cash.agentName || 'Ekta Pay Authorized Cashier & Agent Counter';
+      if (document.getElementById('cfgCashAddress')) document.getElementById('cfgCashAddress').value = cash.officeAddress || 'Shop 14, Ekta Pay Hub, Andheri Link Road, Mumbai 400053';
       if (document.getElementById('cfgCashContact')) document.getElementById('cfgCashContact').value = cash.contactNumber || '+91 9876548808';
       if (document.getElementById('cfgCashInstructions')) document.getElementById('cfgCashInstructions').value = cash.instructions || '';
 
@@ -4679,7 +4679,7 @@
             </div>
           </td>
           <td><strong>+91 ${u.mobile}</strong></td>
-          <td><code>${u.payId || (u.mobile + '@easypay')}</code></td>
+          <td><code>${u.payId || (u.mobile + '@ektapay')}</code></td>
           <td>
             <span style="font-weight: 800; font-size: 15px; color: #059669;">₹${(u.walletBalance || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
           </td>
@@ -4774,12 +4774,12 @@
     // Render Settings Form
     function renderSettingsForm() {
       const s = adminData.systemSettings || {};
-      if (document.getElementById('settingAppName')) document.getElementById('settingAppName').value = s.appName || 'EasyPay';
-      if (document.getElementById('settingPlatformName')) document.getElementById('settingPlatformName').value = s.platformName || 'EasyPay Enterprise Control';
+      if (document.getElementById('settingAppName')) document.getElementById('settingAppName').value = s.appName || 'Ekta Pay';
+      if (document.getElementById('settingPlatformName')) document.getElementById('settingPlatformName').value = s.platformName || 'Ekta Pay Enterprise Control';
       if (document.getElementById('settingSupportPhone')) document.getElementById('settingSupportPhone').value = s.supportPhone || '+91 1800 200 8899';
-      if (document.getElementById('settingSupportEmail')) document.getElementById('settingSupportEmail').value = s.supportEmail || 'support@easypay.in';
+      if (document.getElementById('settingSupportEmail')) document.getElementById('settingSupportEmail').value = s.supportEmail || 'support@ektapay.in';
       if (document.getElementById('settingAnnouncementText')) document.getElementById('settingAnnouncementText').value = s.announcementText || '';
-      if (document.getElementById('settingUpiDomain')) document.getElementById('settingUpiDomain').value = s.upiDomain || '@easypay';
+      if (document.getElementById('settingUpiDomain')) document.getElementById('settingUpiDomain').value = s.upiDomain || '@ektapay';
       if (document.getElementById('settingCommissionRate')) document.getElementById('settingCommissionRate').value = s.platformCommissionRate || 5.0;
       if (document.getElementById('settingReferralBonus')) document.getElementById('settingReferralBonus').value = s.referralBonus || 100;
       if (document.getElementById('settingMaintenanceMode')) document.getElementById('settingMaintenanceMode').value = String(!!s.maintenanceMode);
@@ -5699,9 +5699,9 @@
         // Personal Credentials
         if (document.getElementById('dossierFieldFullName')) document.getElementById('dossierFieldFullName').innerText = u.name || (u.firstName + ' ' + (u.lastName || '')).trim();
         if (document.getElementById('dossierFieldMobile')) document.getElementById('dossierFieldMobile').innerText = '+91 ' + u.mobile;
-        if (document.getElementById('dossierFieldEmail')) document.getElementById('dossierFieldEmail').innerText = u.email || (u.mobile + '@easypay.in');
-        if (document.getElementById('dossierFieldPayId')) document.getElementById('dossierFieldPayId').innerText = u.payId || (u.mobile + '@easypay');
-        if (document.getElementById('dossierFieldPassword')) document.getElementById('dossierFieldPassword').value = u.password || ('EasyPay@' + u.mobile.slice(-4));
+        if (document.getElementById('dossierFieldEmail')) document.getElementById('dossierFieldEmail').innerText = u.email || (u.mobile + '@ektapay.in');
+        if (document.getElementById('dossierFieldPayId')) document.getElementById('dossierFieldPayId').innerText = u.payId || (u.mobile + '@ektapay');
+        if (document.getElementById('dossierFieldPassword')) document.getElementById('dossierFieldPassword').value = u.password || ('Ekta Pay@' + u.mobile.slice(-4));
         if (document.getElementById('dossierFieldPin')) document.getElementById('dossierFieldPin').value = u.securityPin || u.mpin || '1234';
         if (document.getElementById('dossierFieldBank')) document.getElementById('dossierFieldBank').innerText = (u.bankName || 'Not Linked') + ' (' + (u.bankAccountMasked || 'None') + ')';
         if (document.getElementById('dossierFieldPincode')) document.getElementById('dossierFieldPincode').innerText = (u.pincode || '400001') + ' (' + (u.city || 'Mumbai') + ')';
@@ -5869,7 +5869,7 @@
       const rating = parseFloat(document.getElementById('productRatingInput').value) || 4.5;
       const reviewsCount = parseInt(document.getElementById('productReviewsCountInput').value) || 0;
       const inStock = document.getElementById('productInStockSelect').value === 'true';
-      const brand = document.getElementById('productBrandInput').value.trim() || 'EasyPay';
+      const brand = document.getElementById('productBrandInput').value.trim() || 'Ekta Pay';
       const badge = document.getElementById('productBadgeInput').value.trim() || 'Best Seller';
       const warranty = document.getElementById('productWarrantyInput').value.trim() || '1 Year Warranty';
       const returnPolicy = document.getElementById('productReturnPolicyInput').value.trim() || '7 Days Replacement';
@@ -6045,7 +6045,7 @@
         <div style="background: #F8FAFC; padding: 14px; border-radius: 12px; border: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
           <div>
             <div style="font-size: 11px; color: var(--text-muted);">Payment Method & Reference</div>
-            <div style="font-weight: 700; font-size: 13px; color: var(--text-heading);">${o.paymentMethod || 'EasyPay Wallet'}</div>
+            <div style="font-weight: 700; font-size: 13px; color: var(--text-heading);">${o.paymentMethod || 'Ekta Pay Wallet'}</div>
             <div style="font-size: 11px; font-family: monospace; color: #64748B;">Tracking: ${o.trackingNumber || ('EPM-' + o.id)}</div>
           </div>
           <div style="text-align: right;">

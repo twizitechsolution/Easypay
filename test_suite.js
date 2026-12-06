@@ -217,7 +217,7 @@ const tests = [
           adminHtml.includes('NOT ACTIVE (Pending First Deposit)')
   },
   {
-    name: 'Req 42: Legal modals (About EasyPay, Terms & Conditions, Privacy Policy)',
+    name: 'Req 42: Legal modals (About Ekta Pay, Terms & Conditions, Privacy Policy)',
     pass: appHtml.includes('modalAboutApp') &&
           appHtml.includes('modalTerms') &&
           appHtml.includes('modalPrivacy') &&
@@ -258,7 +258,7 @@ const tests = [
   {
     name: 'Req 46: EasyPay Secure Access lock screen with MPIN keypad, Face ID & Password unlock',
     pass: appHtml.includes('viewSecureAccess') &&
-          appHtml.includes('EasyPay Secure Access') &&
+          appHtml.includes('Ekta Pay Secure Access') &&
           appHtml.includes('handleLockKeypad') &&
           appHtml.includes('switchLockMethod') &&
           appHtml.includes('triggerFaceIdScan') &&
@@ -293,7 +293,7 @@ const tests = [
   },
   {
     name: 'Req 50: Gift Vouchers No-Undefined Fix with Purchase Date/Time & Validity Period',
-    pass: appHtml.includes("v.brand || v.brandName || v.name || 'EasyPay Gift Voucher'") &&
+    pass: appHtml.includes("v.brand || v.brandName || v.name || 'Ekta Pay Gift Voucher'") &&
           appHtml.includes('PURCHASED ON') &&
           appHtml.includes('VALID UNTIL')
   },
