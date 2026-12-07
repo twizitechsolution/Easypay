@@ -5405,7 +5405,7 @@
               <span class="ep-ld-blink-dot"></span>
               <span>WEEKLY LUCKY DRAW • SUNDAY 8:00 PM</span>
             </div>
-            <div class="ld-promo-title" style="font-family: var(--font-heading); font-size: 15.5px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Win ₹25,000 Mega Jackpot</div>
+            <div class="ld-promo-title" style="font-family: var(--font-heading); font-size: 15.5px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Win ₹10,000 – ₹5,00,000</div>
             <div class="ld-promo-sub" style="font-size: 11px; color: rgba(255,255,255,0.92); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Direct wallet prize • Enter from ₹50</div>
           </div>
           <button type="button" onclick="event.stopPropagation(); openLuckyDrawDedicatedPage();" style="background: #FFFFFF; color: #FF5722; border: none; border-radius: 12px; padding: 9px 13px; font-size: 12px; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 5px; flex-shrink: 0; box-shadow: 0 2px 8px rgba(0,0,0,0.12); white-space: nowrap;">
@@ -6522,7 +6522,7 @@
           </button>
           <div>
             <div style="font-family: var(--font-heading); font-size: 18px; font-weight: 800; color: #FFFFFF;">Weekly Lucky Draw</div>
-            <div style="font-size: 11px; color: rgba(255,255,255,0.9);">Win ₹25,000 Every Sunday at 8:00 PM</div>
+            <div style="font-size: 11px; color: rgba(255,255,255,0.9);">Win ₹10,000 – ₹5 Lakh Every Sunday at 8:00 PM</div>
           </div>
         </div>
         <button onclick="openLuckyDrawHistoryView()" style="background: rgba(255,255,255,0.22); border: 1px solid rgba(255,255,255,0.35); border-radius: 999px; padding: 5px 12px; color: #FFFFFF; font-size: 11.5px; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 6px;">
@@ -6549,7 +6549,7 @@
         <span style="display: inline-flex; align-items: center; gap: 6px; background: #FFF3E0; color: #FF5722; font-size: 10.5px; font-weight: 800; padding: 4px 12px; border-radius: 999px; margin-bottom: 10px;">
           <i class="fa-solid fa-crown"></i> MEGA SUNDAY JACKPOT • 100% FAIR RNG
         </span>
-        <div style="font-family: var(--font-heading); font-size: 36px; font-weight: 900; color: #FF5722; line-height: 1.1;" id="giftboxFrontAmount">₹25,000</div>
+        <div style="font-family: var(--font-heading); font-size: 28px; font-weight: 900; color: #FF5722; line-height: 1.15;" id="giftboxFrontAmount">₹10,000 – ₹5,00,000</div>
         <div style="display: none;" id="credHeroPrizeAmountDisplay">₹25,000</div>
         <div style="font-size: 12px; color: #64748B; font-weight: 600; margin-top: 4px;">Direct Instant Cash Credit to E-Pay Wallet</div>
 
@@ -6735,8 +6735,8 @@
                 <div style="font-size: 11px; color: rgba(255,255,255,0.9);">Earn First Deposit Bonus & Multi-Level Income</div>
               </div>
             </div>
-            <button onclick="showToast('Earn 5% First Deposit Bonus + 10-Level Commissions!')" style="background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.35); border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 800; color: #FFFFFF; cursor: pointer;">
-              Rules
+            <button onclick="openReferralReportView()" style="background: rgba(255,255,255,0.22); border: 1px solid rgba(255,255,255,0.4); border-radius: 999px; padding: 6px 12px; font-size: 11.5px; font-weight: 800; color: #FFFFFF; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;">
+              <i class="fa-solid fa-chart-column"></i> Report
             </button>
           </div>
         </div>
@@ -6810,6 +6810,123 @@
             <div id="referLevelMembersList" style="display: flex; flex-direction: column; gap: 10px;">
               <!-- Populated dynamically -->
             </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==============================================================
+           VIEW 7B: DEDICATED AGENT & TEAM REPORT PAGE
+           ============================================================== -->
+      <div class="view-panel" id="viewReferralReport" style="display: none; position: fixed; top: 0; left: 0; right: 0; margin: 0 auto; width: 100%; max-width: 480px; bottom: 0; z-index: 10010; background: #F8FAFC; overflow-y: auto; -webkit-overflow-scrolling: touch;">
+        <!-- Ekta Pay Orange Header -->
+        <div style="background: linear-gradient(135deg, #FF5722 0%, #FF7043 100%); padding: 14px 16px 24px; color: #FFFFFF; position: sticky; top: 0; z-index: 50;">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+            <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
+              <button onclick="closeReferralReportView()" style="background: rgba(255,255,255,0.22); border: none; font-size: 16px; color: #FFFFFF; cursor: pointer; display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;">
+                <i class="fa-solid fa-arrow-left"></i>
+              </button>
+              <div style="min-width: 0;">
+                <div style="font-family: var(--font-heading); font-size: 17px; font-weight: 800; white-space: nowrap;">Agent &amp; Team Report</div>
+                <div style="font-size: 11px; color: rgba(255,255,255,0.92); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Wallet, Investments, Deposits &amp; Recharges</div>
+              </div>
+            </div>
+            <button onclick="loadReferralReport()" style="background: rgba(255,255,255,0.22); border: 1px solid rgba(255,255,255,0.38); border-radius: 999px; padding: 5px 11px; color: #FFFFFF; font-size: 11px; font-weight: 800; cursor: pointer; flex-shrink: 0;">
+              <i class="fa-solid fa-rotate"></i> Sync
+            </button>
+          </div>
+        </div>
+
+        <div style="padding: 14px 14px 60px;">
+          <!-- Date Filter Controls -->
+          <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 12px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(15,23,42,0.03);">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+              <span style="font-size: 12px; font-weight: 800; color: #0F172A;"><i class="fa-regular fa-calendar" style="color:#FF5722; margin-right:5px;"></i>Filter by Date</span>
+              <div style="display: flex; gap: 6px;">
+                <button type="button" onclick="setRefReportPreset('today', this)" class="ref-rep-pill active" style="padding: 4px 10px; border-radius: 999px; border: 1px solid #FF5722; background: #FF5722; color: #FFFFFF; font-size: 10.5px; font-weight: 800; cursor: pointer;">Today</button>
+                <button type="button" onclick="setRefReportPreset('month', this)" class="ref-rep-pill" style="padding: 4px 10px; border-radius: 999px; border: 1px solid #E2E8F0; background: #F8FAFC; color: #475569; font-size: 10.5px; font-weight: 800; cursor: pointer;">This Month</button>
+                <button type="button" onclick="setRefReportPreset('all', this)" class="ref-rep-pill" style="padding: 4px 10px; border-radius: 999px; border: 1px solid #E2E8F0; background: #F8FAFC; color: #475569; font-size: 10.5px; font-weight: 800; cursor: pointer;">All</button>
+              </div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr auto; gap: 6px; align-items: center;">
+              <input type="date" id="refRepStartDate" style="padding: 7px 8px; border: 1px solid #CBD5E1; border-radius: 9px; font-size: 11.5px; font-weight: 700; color: #0F172A; min-width: 0;">
+              <input type="date" id="refRepEndDate" style="padding: 7px 8px; border: 1px solid #CBD5E1; border-radius: 9px; font-size: 11.5px; font-weight: 700; color: #0F172A; min-width: 0;">
+              <button type="button" onclick="applyCustomRefReportDates()" style="background: #0F172A; color: #FFFFFF; border: none; border-radius: 9px; padding: 8px 12px; font-size: 11.5px; font-weight: 800; cursor: pointer;">Apply</button>
+            </div>
+          </div>
+
+          <!-- Agent Personal Overview -->
+          <div style="background: #FFFFFF; border: 1.5px solid #FFE0B2; border-radius: 16px; padding: 14px; margin-bottom: 12px;">
+            <div style="font-size: 12px; font-weight: 800; color: #0F172A; margin-bottom: 10px;">Your Agent Summary</div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+              <div style="background: #FFF8F5; border-radius: 12px; padding: 10px;">
+                <div style="font-size: 10px; font-weight: 700; color: #64748B;">WALLET BALANCE</div>
+                <div style="font-size: 16px; font-weight: 900; color: #059669; margin-top: 2px;" id="repAgentWallet">₹0.00</div>
+              </div>
+              <div style="background: #FFF8F5; border-radius: 12px; padding: 10px;">
+                <div style="font-size: 10px; font-weight: 700; color: #64748B;">YOUR INVESTMENT</div>
+                <div style="font-size: 16px; font-weight: 900; color: #0F172A; margin-top: 2px;" id="repAgentInvest">₹0.00</div>
+              </div>
+              <div style="background: #F8FAFC; border-radius: 12px; padding: 10px;">
+                <div style="font-size: 10px; font-weight: 700; color: #64748B;">TOTAL TEAM</div>
+                <div style="font-size: 16px; font-weight: 900; color: #FF5722; margin-top: 2px;" id="repAgentTeam">0 Members</div>
+              </div>
+              <div style="background: #ECFDF5; border-radius: 12px; padding: 10px;">
+                <div style="font-size: 10px; font-weight: 700; color: #047857;">TOTAL COMMISSION</div>
+                <div style="font-size: 16px; font-weight: 900; color: #059669; margin-top: 2px;" id="repAgentComm">₹0.00</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Selected Date Range Performance -->
+          <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 14px; margin-bottom: 12px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+              <span style="font-size: 12.5px; font-weight: 800; color: #0F172A;">Team Activity (<span id="repPeriodLabel">Today</span>)</span>
+              <span style="font-size: 10px; font-weight: 800; color: #FF5722; background: #FFF3E0; padding: 2px 8px; border-radius: 999px;">Filtered</span>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;">
+              <div style="border: 1px solid #E2E8F0; border-radius: 12px; padding: 10px;">
+                <div style="font-size: 10px; font-weight: 700; color: #64748B;">NEW JOININGS</div>
+                <div style="font-size: 16px; font-weight: 900; color: #0F172A; margin-top: 2px;" id="repFiltJoin">0</div>
+              </div>
+              <div style="border: 1px solid #E2E8F0; border-radius: 12px; padding: 10px;">
+                <div style="font-size: 10px; font-weight: 700; color: #64748B;">TEAM DEPOSITS</div>
+                <div style="font-size: 16px; font-weight: 900; color: #059669; margin-top: 2px;" id="repFiltDep">₹0</div>
+              </div>
+              <div style="border: 1px solid #E2E8F0; border-radius: 12px; padding: 10px;">
+                <div style="font-size: 10px; font-weight: 700; color: #64748B;">TEAM RECHARGE</div>
+                <div style="font-size: 16px; font-weight: 900; color: #2563EB; margin-top: 2px;" id="repFiltRcg">₹0</div>
+              </div>
+              <div style="border: 1px solid #E2E8F0; border-radius: 12px; padding: 10px;">
+                <div style="font-size: 10px; font-weight: 700; color: #64748B;">COMMISSION EARNED</div>
+                <div style="font-size: 16px; font-weight: 900; color: #FF5722; margin-top: 2px;" id="repFiltComm">₹0</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Today vs This Month Comparison -->
+          <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 14px; margin-bottom: 12px;">
+            <div style="font-size: 12.5px; font-weight: 800; color: #0F172A; margin-bottom: 8px;">Today vs. This Month Snapshot</div>
+            <div style="display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 6px; font-size: 11px; padding: 6px 0; border-bottom: 1px solid #F1F5F9; font-weight: 800; color: #64748B;">
+              <span>Metric</span><span style="text-align:right;">Today</span><span style="text-align:right;">This Month</span>
+            </div>
+            <div style="display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 6px; font-size: 12px; padding: 7px 0; border-bottom: 1px solid #F1F5F9;">
+              <span style="color:#334155;font-weight:700;">Joinings</span><strong style="text-align:right;" id="repSnapTodayJoin">0</strong><strong style="text-align:right;" id="repSnapMonthJoin">0</strong>
+            </div>
+            <div style="display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 6px; font-size: 12px; padding: 7px 0; border-bottom: 1px solid #F1F5F9;">
+              <span style="color:#334155;font-weight:700;">Deposits</span><strong style="text-align:right;color:#059669;" id="repSnapTodayDep">₹0</strong><strong style="text-align:right;color:#059669;" id="repSnapMonthDep">₹0</strong>
+            </div>
+            <div style="display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 6px; font-size: 12px; padding: 7px 0; border-bottom: 1px solid #F1F5F9;">
+              <span style="color:#334155;font-weight:700;">Team Recharge</span><strong style="text-align:right;color:#2563EB;" id="repSnapTodayRcg">₹0</strong><strong style="text-align:right;color:#2563EB;" id="repSnapMonthRcg">₹0</strong>
+            </div>
+            <div style="display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 6px; font-size: 12px; padding: 7px 0;">
+              <span style="color:#334155;font-weight:700;">Commission</span><strong style="text-align:right;color:#FF5722;" id="repSnapTodayComm">₹0</strong><strong style="text-align:right;color:#FF5722;" id="repSnapMonthComm">₹0</strong>
+            </div>
+          </div>
+
+          <!-- Team Member Activity List -->
+          <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 14px;">
+            <div style="font-size: 12.5px; font-weight: 800; color: #0F172A; margin-bottom: 10px;">Downline Member Breakdown</div>
+            <div id="repMembersListContainer" style="display: flex; flex-direction: column; gap: 8px;"></div>
           </div>
         </div>
       </div>
@@ -10781,6 +10898,7 @@
         if (isVis('viewResetPin')) { closeResetPinView(); return; }
         if (isVis('viewMyOrders')) { closeMyOrdersView(); return; }
         if (isVis('viewBankAccounts')) { closeBankAccountsView(); return; }
+        if (isVis('viewReferralReport')) { closeReferralReportView(); return; }
         if (isVis('viewReferEarn')) { closeReferEarnView(); return; }
         if (isVis('viewPassbook')) { closePassbookView(); return; }
         if (isVis('viewPayAnyone')) { closePayAnyoneView(); return; }
@@ -14263,6 +14381,137 @@
       }
     }
 
+    let currentRefReportPreset = 'today';
+
+    function openReferralReportView() {
+      pushAppNavState('viewReferralReport');
+      const v = document.getElementById('viewReferralReport');
+      if (v) {
+        v.style.display = 'block';
+        v.scrollTop = 0;
+      }
+      setRefReportPreset('today', document.querySelector('.ref-rep-pill'));
+    }
+    window.openReferralReportView = openReferralReportView;
+
+    function closeReferralReportView() {
+      const v = document.getElementById('viewReferralReport');
+      if (v) v.style.display = 'none';
+    }
+    window.closeReferralReportView = closeReferralReportView;
+
+    function setRefReportPreset(preset, btn) {
+      currentRefReportPreset = preset;
+      document.querySelectorAll('.ref-rep-pill').forEach(b => {
+        b.style.background = '#F8FAFC';
+        b.style.color = '#475569';
+        b.style.borderColor = '#E2E8F0';
+      });
+      if (btn) {
+        btn.style.background = '#FF5722';
+        btn.style.color = '#FFFFFF';
+        btn.style.borderColor = '#FF5722';
+      }
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      const todayStr = yyyy + '-' + mm + '-' + dd;
+      const monthStartStr = yyyy + '-' + mm + '-01';
+      const sInp = document.getElementById('refRepStartDate');
+      const eInp = document.getElementById('refRepEndDate');
+      const lbl = document.getElementById('repPeriodLabel');
+      if (preset === 'today') {
+        if (sInp) sInp.value = todayStr;
+        if (eInp) eInp.value = todayStr;
+        if (lbl) lbl.innerText = 'Today';
+      } else if (preset === 'month') {
+        if (sInp) sInp.value = monthStartStr;
+        if (eInp) eInp.value = todayStr;
+        if (lbl) lbl.innerText = 'This Month';
+      } else {
+        if (sInp) sInp.value = '';
+        if (eInp) eInp.value = '';
+        if (lbl) lbl.innerText = 'All Time';
+      }
+      loadReferralReport();
+    }
+    window.setRefReportPreset = setRefReportPreset;
+
+    function applyCustomRefReportDates() {
+      const lbl = document.getElementById('repPeriodLabel');
+      const s = document.getElementById('refRepStartDate')?.value || '';
+      const e = document.getElementById('refRepEndDate')?.value || '';
+      if (lbl) lbl.innerText = (s && e) ? (s + ' to ' + e) : 'Custom';
+      loadReferralReport();
+    }
+    window.applyCustomRefReportDates = applyCustomRefReportDates;
+
+    async function loadReferralReport() {
+      try {
+        const u = appData.user || {};
+        const s = document.getElementById('refRepStartDate')?.value || '';
+        const e = document.getElementById('refRepEndDate')?.value || '';
+        const qs = new URLSearchParams({
+          userId: u.id || '',
+          mobile: u.mobile || '',
+          ...(s ? { startDate: s } : {}),
+          ...(e ? { endDate: e } : {})
+        });
+        const resp = await fetch((typeof API_BASE !== 'undefined' ? API_BASE : '') + '/api/referral/report?' + qs.toString());
+        const d = await resp.json();
+        if (!d || !d.success) return;
+
+        const fmt = (n) => '₹' + Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        const fmtInt = (n) => '₹' + Math.round(Number(n || 0)).toLocaleString('en-IN');
+
+        if (document.getElementById('repAgentWallet')) document.getElementById('repAgentWallet').innerText = fmt(d.agent.walletBalance);
+        if (document.getElementById('repAgentInvest')) document.getElementById('repAgentInvest').innerText = fmt(d.agent.personalInvestment);
+        if (document.getElementById('repAgentTeam')) document.getElementById('repAgentTeam').innerText = d.agent.totalTeam + ' Members';
+        if (document.getElementById('repAgentComm')) document.getElementById('repAgentComm').innerText = fmt(d.agent.totalCommission);
+
+        if (document.getElementById('repFiltJoin')) document.getElementById('repFiltJoin').innerText = d.filtered.joinings;
+        if (document.getElementById('repFiltDep')) document.getElementById('repFiltDep').innerText = fmtInt(d.filtered.deposits);
+        if (document.getElementById('repFiltRcg')) document.getElementById('repFiltRcg').innerText = fmtInt(d.filtered.recharges);
+        if (document.getElementById('repFiltComm')) document.getElementById('repFiltComm').innerText = fmtInt(d.filtered.commission);
+
+        if (document.getElementById('repSnapTodayJoin')) document.getElementById('repSnapTodayJoin').innerText = d.today.joinings;
+        if (document.getElementById('repSnapMonthJoin')) document.getElementById('repSnapMonthJoin').innerText = d.month.joinings;
+        if (document.getElementById('repSnapTodayDep')) document.getElementById('repSnapTodayDep').innerText = fmtInt(d.today.deposits);
+        if (document.getElementById('repSnapMonthDep')) document.getElementById('repSnapMonthDep').innerText = fmtInt(d.month.deposits);
+        if (document.getElementById('repSnapTodayRcg')) document.getElementById('repSnapTodayRcg').innerText = fmtInt(d.today.recharges);
+        if (document.getElementById('repSnapMonthRcg')) document.getElementById('repSnapMonthRcg').innerText = fmtInt(d.month.recharges);
+        if (document.getElementById('repSnapTodayComm')) document.getElementById('repSnapTodayComm').innerText = fmtInt(d.today.commission);
+        if (document.getElementById('repSnapMonthComm')) document.getElementById('repSnapMonthComm').innerText = fmtInt(d.month.commission);
+
+        const listWrap = document.getElementById('repMembersListContainer');
+        if (listWrap) {
+          if (!d.members || d.members.length === 0) {
+            listWrap.innerHTML = '<div style="text-align:center;padding:20px 10px;color:#64748B;font-size:12px;">No downline members yet. Share your referral link to build your team.</div>';
+          } else {
+            listWrap.innerHTML = d.members.map(m => `
+              <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:10px 12px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                  <div style="min-width:0;">
+                    <div style="font-size:13px;font-weight:800;color:#0F172A;">${m.name} <span style="font-size:10px;color:#64748B;">(${m.id})</span></div>
+                    <div style="font-size:10.5px;color:#64748B;margin-top:1px;">Level ${m.level} • ${m.status}</div>
+                  </div>
+                  <span style="font-size:10.5px;font-weight:800;color:#059669;background:#ECFDF5;padding:3px 8px;border-radius:999px;">Inv: ${fmtInt(m.totalInvestment)}</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;font-size:11px;color:#475569;margin-top:7px;padding-top:6px;border-top:1px dashed #CBD5E1;">
+                  <span>Wallet: <strong>${fmtInt(m.walletBalance)}</strong></span>
+                  <span>Dep: <strong style="color:#059669;">${fmtInt(m.periodDeposit)}</strong></span>
+                  <span>Rcg: <strong style="color:#2563EB;">${fmtInt(m.periodRecharge)}</strong></span>
+                </div>
+              </div>`).join('');
+          }
+        }
+      } catch (err) {
+        console.error('Failed to load referral report:', err);
+      }
+    }
+    window.loadReferralReport = loadReferralReport;
+
     function closeReferEarnView() {
       const v = document.getElementById('viewReferEarn');
       if (v) v.style.display = 'none';
@@ -16031,16 +16280,16 @@
       const feeBadge = document.getElementById('giftboxEntryFeeBadge');
       if (feeBadge) feeBadge.innerText = '₹' + currentLdEntryAmount + ' Entry';
 
-      // Update configured Prize Amount displays
-      const prizeStr = '₹' + currentLdPrizeAmount.toLocaleString('en-IN');
+      // Update configured Prize Range displays (₹10,000 – ₹5,00,000)
+      const prizeStr = '₹10,000 – ₹5,00,000';
       const boxAmount = document.getElementById('giftboxFrontAmount');
       if (boxAmount) boxAmount.innerText = prizeStr;
       const heroPrize = document.getElementById('credHeroPrizeAmountDisplay');
       if (heroPrize) heroPrize.innerText = prizeStr;
 
-      // Update Promo Banner on Invest page
+      // Update Promo Banner on Home page
       const bannerTitle = document.querySelector('.ld-promo-title');
-      if (bannerTitle) bannerTitle.innerText = 'Win ' + prizeStr + ' Mega Jackpot';
+      if (bannerTitle) bannerTitle.innerText = 'Win ' + prizeStr;
       const bannerSub = document.querySelector('.ld-promo-sub');
       if (bannerSub) bannerSub.innerText = 'Direct wallet prize • Enter for ₹' + currentLdEntryAmount + ' • Provably fair draw';
 

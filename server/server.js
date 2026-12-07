@@ -4540,6 +4540,149 @@ async function requestHandler(req, res) {
   }
 
   // ==============================================================
+  // AGENT & TEAM PERFORMANCE REPORT API (DATE-FILTERED)
+  // ==============================================================
+  if (url.startsWith('/api/referral/report') && req.method === 'GET') {
+    try {
+      const fullUrl = new URL('http://localhost' + req.url);
+      const userIdParam = fullUrl.searchParams.get('userId');
+      const mobileParam = fullUrl.searchParams.get('mobile');
+      const startParam = fullUrl.searchParams.get('startDate');
+      const endParam = fullUrl.searchParams.get('endDate');
+
+      const data = readDb();
+      const users = data.users || [];
+      const me = users.find(u => (userIdParam && u.id === userIdParam) || (mobileParam && u.mobile === mobileParam)) || data.user || users[0];
+      const myId = me ? me.id : 'EPY98808';
+
+      // Collect 10-level downline with level number
+      const downline = [];
+      let currentParentIds = [myId];
+      for (let lvl = 1; lvl <= 10; lvl++) {
+        const atLvl = users.filter(u => currentParentIds.includes(u.referredBy));
+        atLvl.forEach(m => downline.push({ level: lvl, user: m }));
+        currentParentIds = atLvl.map(m => m.id);
+      }
+
+      const teamIds = new Set(downline.map(d => d.user.id));
+      const teamMobs = new Set(downline.map(d => String(d.user.mobile || '').replace(/\D/g, '')).filter(Boolean));
+
+      const now = new Date();
+      const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0).getTime();
+      const monthStart = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0).getTime();
+
+      let filterStart = 0;
+      let filterEnd = Number.MAX_SAFE_INTEGER;
+      if (startParam) {
+        const sd = new Date(startParam + 'T00:00:00');
+        if (!isNaN(sd.getTime())) filterStart = sd.getTime();
+      }
+      if (endParam) {
+        const ed = new Date(endParam + 'T23:59:59.999');
+        if (!isNaN(ed.getTime())) filterEnd = ed.getTime();
+      }
+
+      const inRange = (isoOrMs, s, e) => {
+        if (!isoOrMs) return s === 0;
+        const ts = typeof isoOrMs === 'number' ? isoOrMs : new Date(isoOrMs).getTime();
+        if (isNaN(ts)) return s === 0;
+        return ts >= s && ts <= e;
+      };
+
+      const isMyTeamRecord = (rec) => {
+        if (!rec) return false;
+        if (rec.userId && teamIds.has(rec.userId)) return true;
+        const mob = String(rec.userMobile || '').replace(/\D/g, '');
+        return Boolean(mob && teamMobs.has(mob));
+      };
+
+      const isMeRecord = (rec) => {
+        if (!rec || !me) return false;
+        if (rec.userId && rec.userId === myId) return true;
+        const mob = String(rec.userMobile || '').replace(/\D/g, '');
+        const myMob = String(me.mobile || '').replace(/\D/g, '');
+        return Boolean(mob && myMob && mob === myMob);
+      };
+
+      const allTxns = data.transactions || [];
+      const allDeps = (data.depositRequests || []).filter(d => d.status === 'APPROVED');
+      const allInvs = data.investments || [];
+
+      const myInvestmentsTotal = allInvs
+        .filter(inv => isMeRecord(inv))
+        .reduce((s, inv) => s + Number(inv.principal || inv.amount || 0), 0);
+
+      const myCommTxns = allTxns.filter(t => isMeRecord(t) && (t.category === 'Referral Bonus' || t.category === 'Level Income'));
+      const totalCommissionAll = Math.max(
+        Number((me && me.referralEarnings) || 0),
+        myCommTxns.reduce((s, t) => s + Number(t.amount || 0), 0)
+      );
+
+      const calcMetrics = (sMs, eMs) => {
+        const joinings = downline.filter(d => inRange(d.user.registeredAt || d.user.createdAt, sMs, eMs)).length;
+        const deposits = allDeps
+          .filter(d => isMyTeamRecord(d) && inRange(d.approvedAt || d.timestamp || d.date, sMs, eMs))
+          .reduce((s, d) => s + Number(d.amount || 0), 0);
+        const recharges = allTxns
+          .filter(t => isMyTeamRecord(t) && (t.type === 'RECHARGE' || String(t.category || '').toLowerCase().includes('recharge')) && t.status !== 'FAILED' && inRange(t.timestamp || t.date, sMs, eMs))
+          .reduce((s, t) => s + Number(t.amount || 0), 0);
+        const investments = allInvs
+          .filter(inv => isMyTeamRecord(inv) && inRange(inv.createdAt || inv.timestamp || inv.date, sMs, eMs))
+          .reduce((s, inv) => s + Number(inv.principal || inv.amount || 0), 0);
+        const commission = myCommTxns
+          .filter(t => inRange(t.timestamp || t.date, sMs, eMs))
+          .reduce((s, t) => s + Number(t.amount || 0), 0);
+        return { joinings, deposits, recharges, investments, commission };
+      };
+
+      const todayStats = calcMetrics(todayStart, Number.MAX_SAFE_INTEGER);
+      const monthStats = calcMetrics(monthStart, Number.MAX_SAFE_INTEGER);
+      const filteredStats = calcMetrics(filterStart, filterEnd);
+
+      const memberDetails = downline.map(({ level, user: m }) => {
+        const mMob = String(m.mobile || '').replace(/\D/g, '');
+        const matchM = (r) => (r.userId && r.userId === m.id) || (mMob && String(r.userMobile || '').replace(/\D/g, '') === mMob);
+        const totalInv = allInvs.filter(inv => matchM(inv)).reduce((s, inv) => s + Number(inv.principal || inv.amount || 0), 0);
+        const periodDep = allDeps.filter(d => matchM(d) && inRange(d.approvedAt || d.timestamp || d.date, filterStart, filterEnd)).reduce((s, d) => s + Number(d.amount || 0), 0);
+        const periodRcg = allTxns.filter(t => matchM(t) && (t.type === 'RECHARGE' || String(t.category || '').toLowerCase().includes('recharge')) && t.status !== 'FAILED' && inRange(t.timestamp || t.date, filterStart, filterEnd)).reduce((s, t) => s + Number(t.amount || 0), 0);
+        const isAct = m.status === 'ACTIVE' || m.isActivated === true || Number(m.walletBalance || 0) > 0 || totalInv > 0;
+        return {
+          id: m.id,
+          name: m.name || ((m.firstName || '') + ' ' + (m.lastName || '')).trim() || 'Member',
+          level,
+          status: isAct ? 'ACTIVE' : 'INACTIVE',
+          registeredAt: m.registeredAt || m.createdAt || null,
+          walletBalance: Number(m.walletBalance || 0),
+          totalInvestment: totalInv,
+          periodDeposit: periodDep,
+          periodRecharge: periodRcg
+        };
+      });
+
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({
+        success: true,
+        agent: {
+          id: myId,
+          name: (me && me.name) || 'Agent',
+          walletBalance: Number((me && me.walletBalance) || 0),
+          personalInvestment: myInvestmentsTotal,
+          totalTeam: downline.length,
+          totalCommission: totalCommissionAll
+        },
+        today: todayStats,
+        month: monthStats,
+        filtered: filteredStats,
+        members: memberDetails
+      }));
+    } catch (e) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, error: e.message }));
+    }
+    return;
+  }
+
+  // ==============================================================
   // 10-LEVEL REFERRAL NETWORK API
   // ==============================================================
   if (url.startsWith('/api/referral/network') && req.method === 'GET') {
