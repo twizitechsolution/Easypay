@@ -4645,7 +4645,8 @@ async function requestHandler(req, res) {
         const totalInv = allInvs.filter(inv => matchM(inv)).reduce((s, inv) => s + Number(inv.principal || inv.amount || 0), 0);
         const periodDep = allDeps.filter(d => matchM(d) && inRange(d.approvedAt || d.timestamp || d.date, filterStart, filterEnd)).reduce((s, d) => s + Number(d.amount || 0), 0);
         const periodRcg = allTxns.filter(t => matchM(t) && (t.type === 'RECHARGE' || String(t.category || '').toLowerCase().includes('recharge')) && t.status !== 'FAILED' && inRange(t.timestamp || t.date, filterStart, filterEnd)).reduce((s, t) => s + Number(t.amount || 0), 0);
-        const isAct = m.status === 'ACTIVE' || m.isActivated === true || Number(m.walletBalance || 0) > 0 || totalInv > 0;
+        const hasApprovedDep = allDeps.some(d => matchM(d));
+        const isAct = m.status === 'ACTIVE' || m.isActivated === true || hasApprovedDep || Number(m.walletBalance || 0) > 0 || totalInv > 0;
         return {
           id: m.id,
           name: m.name || ((m.firstName || '') + ' ' + (m.lastName || '')).trim() || 'Member',
@@ -4668,6 +4669,8 @@ async function requestHandler(req, res) {
           walletBalance: Number((me && me.walletBalance) || 0),
           personalInvestment: myInvestmentsTotal,
           totalTeam: downline.length,
+          activeTeam: memberDetails.filter(m => m.status === 'ACTIVE').length,
+          inactiveTeam: memberDetails.filter(m => m.status !== 'ACTIVE').length,
           totalCommission: totalCommissionAll
         },
         today: todayStats,
