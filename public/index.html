@@ -12648,9 +12648,14 @@
       const amtInp = document.getElementById('rcgAmountInput');
 
       const selGrid = document.getElementById('rcgSelectorsGrid');
+      const svcL = activeRcgService.toLowerCase();
       if (selGrid) selGrid.style.gridTemplateColumns = isMobile ? 'minmax(0, 1fr) minmax(0, 1fr)' : 'minmax(0, 1fr)';
-      if (plansSec) plansSec.style.display = isMobile ? 'block' : 'none';
+      if (plansSec) plansSec.style.display = (isMobile && !svcL.includes('postpaid')) ? 'block' : 'none';
       if (circleWrap) circleWrap.style.display = isMobile ? 'block' : 'none';
+      const billBar = document.getElementById('rcgBillFetchBar');
+      const billCard = document.getElementById('rcgBillDetailsCard');
+      if (billCard) billCard.style.display = 'none';
+      if (billBar) billBar.style.display = (svcL.includes('electric') || svcL.includes('postpaid') || svcL.includes('fastag') || svcL.includes('dth')) ? 'block' : 'none';
       if (val1Wrap) val1Wrap.style.display = 'none';
       if (val1Inp) val1Inp.value = '';
 
@@ -12729,13 +12734,17 @@
     }
 
     async function onRechargeNumberInput(val) {
-      const isMobile = activeRcgService.toLowerCase().includes('mobile');
-      if (!isMobile) return;
-      const digits = String(val || '').replace(/\D/g, '').slice(-10);
-      if (digits.length < 4) return;
+      const svcLow = activeRcgService.toLowerCase();
+      const isMobile = svcLow.includes('mobile');
+      const isDth = svcLow.includes('dth');
+      if (!isMobile && !isDth) return;
+      const digits = String(val || '').replace(/\D/g, '').slice(-12);
+      if (isDth && digits.length < 8) return;
+      if (isMobile && digits.length < 4) return;
+      const cleanMobile = digits.slice(-10);
       const mySeq = ++rcgLookupSeq;
       try {
-        const res = await fetch((typeof API_BASE !== 'undefined' ? API_BASE : '') + '/api/recharge/lookup?number=' + encodeURIComponent(digits));
+        const res = await fetch((typeof API_BASE !== 'undefined' ? API_BASE : '') + '/api/recharge/lookup?number=' + encodeURIComponent(isDth ? digits : cleanMobile) + '&service=' + encodeURIComponent(activeRcgService));
         const data = await res.json();
         if (mySeq !== rcgLookupSeq) return;
         if (data && data.success) {
@@ -12753,12 +12762,92 @@
           }
           syncRcgTriggerLabels();
           const tagEl = document.getElementById('rcgPlansOperatorTag');
-          if (tagEl) tagEl.innerText = data.operatorName + ' Plans';
-          activeRcgPlans = data.plans || [];
-          renderRcgPlans();
+          if (tagEl) tagEl.innerText = data.operatorName + (data.source === 'a1planapi' ? ' • Live Plans' : ' Plans');
+          if (data.billDetails) {
+            renderFetchedBillCard(data.billDetails);
+          }
+          if (Array.isArray(data.plans) && data.plans.length > 0) {
+            activeRcgPlans = data.plans;
+            renderRcgPlans();
+          }
         }
       } catch (e) {}
     }
+
+    async function loadRcgROffers(btn) {
+      document.querySelectorAll('#rcgPlanCategoryTabs .denom-chip').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      const num = String(document.getElementById('rcgNumberInput')?.value || '').replace(/\D/g, '').slice(-10);
+      const opCode = document.getElementById('rcgOperatorSelect')?.value || 'RC';
+      const wrap = document.getElementById('rcgPlansList');
+      if (num.length !== 10) {
+        if (wrap) wrap.innerHTML = '<div style="text-align:center; padding:14px; color:#EA580C; font-size:12px; font-weight:700;">Enter a 10-digit mobile number to check special R-Offers.</div>';
+        return;
+      }
+      if (wrap) wrap.innerHTML = '<div style="text-align:center; padding:14px; color:#64748B; font-size:12px;"><i class="fa-solid fa-spinner fa-spin"></i> Checking R-Offers...</div>';
+      try {
+        const res = await fetch((typeof API_BASE !== 'undefined' ? API_BASE : '') + '/api/recharge/roffer?number=' + encodeURIComponent(num) + '&operatorcode=' + encodeURIComponent(opCode));
+        const d = await res.json();
+        if (d && d.success && Array.isArray(d.offers) && d.offers.length > 0) {
+          activeRcgPlanCategory = 'R-Offer';
+          activeRcgPlans = d.offers;
+          renderRcgPlans();
+        } else {
+          if (wrap) wrap.innerHTML = '<div style="text-align:center; padding:14px; color:#64748B; font-size:12px;">No special R-Offers available for this number right now.</div>';
+        }
+      } catch (e) {
+        if (wrap) wrap.innerHTML = '<div style="text-align:center; padding:14px; color:#DC2626; font-size:12px;">Could not fetch R-Offers.</div>';
+      }
+    }
+    window.loadRcgROffers = loadRcgROffers;
+
+    function renderFetchedBillCard(bd) {
+      const card = document.getElementById('rcgBillDetailsCard');
+      if (!card || !bd) return;
+      card.style.display = 'block';
+      const dueAmt = parseFloat(bd.dueAmount || 0);
+      if (dueAmt > 0 && document.getElementById('rcgAmountInput')) {
+        document.getElementById('rcgAmountInput').value = dueAmt;
+        if (typeof updateRechargePayBtn === 'function') updateRechargePayBtn();
+      }
+      card.innerHTML = '<div style="font-weight:800; color:#047857; margin-bottom:4px;"><i class="fa-solid fa-circle-check"></i> Customer Details Fetched</div>' +
+        '<div style="display:flex; justify-content:space-between;"><span>Name:</span><strong>' + (bd.customerName || 'Verified Customer') + '</strong></div>' +
+        (dueAmt > 0 ? '<div style="display:flex; justify-content:space-between;"><span>Bill Due:</span><strong>₹' + dueAmt.toLocaleString('en-IN') + '</strong></div>' : '') +
+        (bd.dueDate && bd.dueDate !== 'NA' ? '<div style="display:flex; justify-content:space-between;"><span>Due Date:</span><strong>' + bd.dueDate + '</strong></div>' : '') +
+        (bd.balance ? '<div style="display:flex; justify-content:space-between;"><span>Balance:</span><strong>₹' + bd.balance + '</strong></div>' : '');
+    }
+
+    async function fetchLiveUtilityBill() {
+      const num = (document.getElementById('rcgNumberInput')?.value || '').trim();
+      const opCode = document.getElementById('rcgOperatorSelect')?.value || '';
+      const opt1 = (document.getElementById('rcgValue1Input')?.value || '').trim();
+      const btn = document.getElementById('rcgFetchBillBtn');
+      const card = document.getElementById('rcgBillDetailsCard');
+      if (!num || !opCode) {
+        showToast('Enter consumer/account number and select operator first');
+        return;
+      }
+      if (btn) btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Fetching Bill...';
+      try {
+        const qs = new URLSearchParams({ service: activeRcgService, operatorcode: opCode, number: num, optional1: opt1 });
+        const res = await fetch((typeof API_BASE !== 'undefined' ? API_BASE : '') + '/api/recharge/bill-fetch?' + qs.toString());
+        const d = await res.json();
+        if (d && d.success && d.billDetails) {
+          renderFetchedBillCard(d.billDetails);
+          showToast('Bill details fetched successfully!');
+        } else {
+          if (card) {
+            card.style.display = 'block';
+            card.innerHTML = '<span style="color:#B45309; font-weight:700;">' + ((d && d.error) || 'Could not fetch bill details') + '</span>';
+          }
+        }
+      } catch (e) {
+        showToast('Bill fetch error');
+      } finally {
+        if (btn) btn.innerHTML = '<i class="fa-solid fa-magnifying-glass-dollar"></i> <span>Fetch Customer &amp; Bill Details</span>';
+      }
+    }
+    window.fetchLiveUtilityBill = fetchLiveUtilityBill;
 
     async function onRechargeOperatorChanged() {
       updateValue1FieldForOperator();
@@ -12770,7 +12859,8 @@
       const tagEl = document.getElementById('rcgPlansOperatorTag');
       if (tagEl) tagEl.innerText = opName + ' Plans';
       try {
-        const res = await fetch((typeof API_BASE !== 'undefined' ? API_BASE : '') + '/api/recharge/lookup?number=9876543210&operatorcode=' + encodeURIComponent(code));
+        const cirCode = document.getElementById('rcgCircleSelect')?.value || '13';
+        const res = await fetch((typeof API_BASE !== 'undefined' ? API_BASE : '') + '/api/recharge/lookup?number=9876543210&operatorcode=' + encodeURIComponent(code) + '&circle=' + encodeURIComponent(cirCode));
         const data = await res.json();
         if (data && data.success) {
           activeRcgPlans = data.plans || [];
@@ -20157,6 +20247,14 @@
           <label id="rcgValue1Label" style="font-size: 10px; font-weight: 800; color: #64748B; display: block; margin-bottom: 4px;">ADDITIONAL DETAILS</label>
           <input type="text" id="rcgValue1Input" placeholder="Enter required value" style="width: 100%; padding: 9px 12px; border-radius: 10px; border: 1.5px solid #E2E8F0; background: #F8FAFC; font-size: 13px; font-weight: 700; color: #0F172A; outline: none; box-sizing: border-box;">
         </div>
+
+        <!-- Auto Bill Fetch Button & Customer Details Card (Electricity / Postpaid / FASTag / DTH) -->
+        <div id="rcgBillFetchBar" style="display: none; margin-top: 10px;">
+          <button type="button" id="rcgFetchBillBtn" onclick="fetchLiveUtilityBill()" style="width: 100%; background: #FFF7ED; color: #EA580C; border: 1.5px solid #FDBA74; border-radius: 12px; padding: 9px 12px; font-size: 12.5px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;">
+            <i class="fa-solid fa-magnifying-glass-dollar"></i> <span>Fetch Customer &amp; Bill Details</span>
+          </button>
+          <div id="rcgBillDetailsCard" style="display: none; margin-top: 8px; background: #ECFDF5; border: 1px solid #A7F3D0; border-radius: 12px; padding: 10px 12px; font-size: 12px; color: #065F46;"></div>
+        </div>
       </div>
 
       <!-- Amount Input Card -->
@@ -20189,6 +20287,7 @@
           <button type="button" class="denom-chip" onclick="filterRcgPlans('Unlimited 5G', this)">Unlimited 5G</button>
           <button type="button" class="denom-chip" onclick="filterRcgPlans('Data', this)">Data</button>
           <button type="button" class="denom-chip" onclick="filterRcgPlans('Topup', this)">Topup</button>
+          <button type="button" class="denom-chip" onclick="loadRcgROffers(this)" style="border-color:#FDBA74; color:#EA580C;"><i class="fa-solid fa-bolt"></i> R-Offers</button>
         </div>
         <div id="rcgPlansList" style="display: flex; flex-direction: column; gap: 8px;"></div>
       </div>

@@ -41,6 +41,16 @@ function isAdminAuthorized(req, data) {
 }
 const hubble = require('./hubble');
 const a1topup = require('./a1topup');
+const a1planapi = require('./a1planapi');
+
+function getA1PlanConfig(data) {
+  const cfg = (data && data.systemSettings && data.systemSettings.a1planapi) || {};
+  return {
+    mode: cfg.mode || process.env.A1PLAN_MODE || 'sandbox',
+    username: cfg.username || process.env.A1PLAN_USERNAME || '',
+    pwd: cfg.pwd || process.env.A1PLAN_PWD || ''
+  };
+}
 
 const PORT = process.env.PORT || 5000;
 const DB_PATH = path.join(__dirname, 'db.json');
@@ -851,11 +861,14 @@ async function requestHandler(req, res) {
       safeData.smsConfig = { ...safeData.smsConfig };
       delete safeData.smsConfig.apikey;
     }
-    if (safeData.systemSettings && safeData.systemSettings.a1topup) {
-      safeData.systemSettings = {
-        ...safeData.systemSettings,
-        a1topup: { mode: safeData.systemSettings.a1topup.mode || 'live' }
-      };
+    if (safeData.systemSettings) {
+      safeData.systemSettings = { ...safeData.systemSettings };
+      if (safeData.systemSettings.a1topup) {
+        safeData.systemSettings.a1topup = { mode: safeData.systemSettings.a1topup.mode || 'live' };
+      }
+      if (safeData.systemSettings.a1planapi) {
+        safeData.systemSettings.a1planapi = { mode: safeData.systemSettings.a1planapi.mode || 'sandbox' };
+      }
     }
     if (Array.isArray(safeData.users)) {
       safeData.users = safeData.users.map(u => {
@@ -2796,23 +2809,115 @@ async function requestHandler(req, res) {
     return;
   }
 
-  // --- 7B. A1Topup Recharge & Bill Payment APIs ---
+  // --- 7B. A1Topup + A1PlanAPI Auto-Fetch, Plans, R-Offer & Bill Fetch APIs ---
   if (url.startsWith('/api/recharge/lookup') && req.method === 'GET') {
     const parsedUrl = new URL(req.url, 'http://localhost');
     const num = parsedUrl.searchParams.get('number') || '';
     const opOverride = parsedUrl.searchParams.get('operatorcode') || '';
-    const info = a1topup.lookupOperatorAndCircle(num);
-    if (!info) {
+    const circleOverride = parsedUrl.searchParams.get('circle') || '';
+    const service = parsedUrl.searchParams.get('service') || 'Mobile Prepaid';
+    const data = readDb();
+    const planCfg = getA1PlanConfig(data);
+    const digits = String(num || '').replace(/\D/g, '');
+
+    // DTH Auto-Operator & Customer Info Lookup via A1PlanAPI
+    if (service.toLowerCase().includes('dth')) {
+      if (digits.length < 6) {
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, error: 'Enter valid DTH subscriber ID' }));
+        return;
+      }
+      const dthOp = opOverride ? { success: true, operatorCode: opOverride, operatorName: opOverride } : await a1planapi.dthOperatorCheck(planCfg, digits);
+      const code = (dthOp && dthOp.operatorCode) || 'TTV';
+      const [dthInfo, dthPlans] = await Promise.all([
+        a1planapi.dthInfoCheck(planCfg, code, digits),
+        a1planapi.dthPlanFetch(planCfg, code)
+      ]);
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({
+        success: true,
+        source: 'a1planapi',
+        operatorCode: code,
+        operatorName: (dthOp && dthOp.operatorName) || code,
+        billDetails: dthInfo && dthInfo.success ? dthInfo.billDetails : null,
+        dthPlans: dthPlans && dthPlans.success ? dthPlans.rdata : null,
+        circles: a1topup.CIRCLES
+      }));
+      return;
+    }
+
+    // Mobile Lookup: Local instant prefix at 4-9 digits, Live A1PlanAPI at 10 digits or explicit override
+    const localInfo = a1topup.lookupOperatorAndCircle(num);
+    if (!localInfo) {
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ success: false, error: 'Enter at least 4 digits' }));
       return;
     }
-    if (opOverride) {
-      info.operatorCode = opOverride;
-      info.plans = a1topup.getPlansForOperator(opOverride);
+
+    let opCode = opOverride || localInfo.operatorCode;
+    let opName = localInfo.operatorName;
+    let cirCode = circleOverride || localInfo.circleCode;
+    let cirName = localInfo.circleName;
+    let plans = opOverride ? a1topup.getPlansForOperator(opOverride) : (localInfo.plans || []);
+    let source = 'local';
+
+    if (digits.length >= 10 || (opOverride && circleOverride)) {
+      if (!opOverride && digits.length >= 10) {
+        const liveOp = await a1planapi.operatorCircleFetch(planCfg, digits.slice(-10));
+        if (liveOp && liveOp.success) {
+          opCode = liveOp.operatorCode || opCode;
+          opName = liveOp.operatorName || opName;
+          cirCode = liveOp.circleCode || cirCode;
+          cirName = liveOp.circleName || cirName;
+          source = 'a1planapi';
+        }
+      }
+      const livePlans = await a1planapi.planFetch(planCfg, opCode, cirCode);
+      if (livePlans && livePlans.success && Array.isArray(livePlans.plans) && livePlans.plans.length > 0) {
+        plans = livePlans.plans;
+        source = 'a1planapi';
+      }
     }
+
     res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ success: true, ...info, circles: a1topup.CIRCLES }));
+    res.end(JSON.stringify({
+      success: true,
+      source,
+      mode: planCfg.mode,
+      number: digits.slice(-10),
+      operatorCode: opCode,
+      operatorName: opName,
+      circleCode: cirCode,
+      circleName: cirName,
+      plans,
+      circles: a1topup.CIRCLES
+    }));
+    return;
+  }
+
+  if (url.startsWith('/api/recharge/roffer') && req.method === 'GET') {
+    const parsedUrl = new URL(req.url, 'http://localhost');
+    const num = parsedUrl.searchParams.get('number') || '';
+    const opCode = parsedUrl.searchParams.get('operatorcode') || 'RC';
+    const data = readDb();
+    const planCfg = getA1PlanConfig(data);
+    const rofferRes = await a1planapi.rofferCheck(planCfg, opCode, num);
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify(rofferRes));
+    return;
+  }
+
+  if (url.startsWith('/api/recharge/bill-fetch') && req.method === 'GET') {
+    const parsedUrl = new URL(req.url, 'http://localhost');
+    const service = parsedUrl.searchParams.get('service') || 'Electricity';
+    const opCode = parsedUrl.searchParams.get('operatorcode') || '';
+    const num = parsedUrl.searchParams.get('number') || '';
+    const optional1 = parsedUrl.searchParams.get('optional1') || '';
+    const data = readDb();
+    const planCfg = getA1PlanConfig(data);
+    const billRes = await a1planapi.fetchUtilityBill(planCfg, service, opCode, num, optional1);
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify(billRes));
     return;
   }
 
@@ -3039,6 +3144,56 @@ async function requestHandler(req, res) {
         res.end(JSON.stringify({ success: false, error: e.message }));
       }
     });
+    return;
+  }
+
+  if (url === '/api/admin/a1planapi/config' && req.method === 'GET') {
+    const data = readDb();
+    const cfg = getA1PlanConfig(data);
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({
+      success: true,
+      mode: cfg.mode,
+      username: cfg.username,
+      hasPassword: Boolean(cfg.pwd)
+    }));
+    return;
+  }
+
+  if (url === '/api/admin/a1planapi/config' && req.method === 'POST') {
+    let body = '';
+    req.on('data', chunk => body += chunk);
+    req.on('end', () => {
+      try {
+        const { username, pwd, mode } = JSON.parse(body || '{}');
+        const data = readDb();
+        data.systemSettings = data.systemSettings || {};
+        data.systemSettings.a1planapi = data.systemSettings.a1planapi || {};
+        if (typeof username === 'string' && username.trim()) data.systemSettings.a1planapi.username = username.trim();
+        if (typeof pwd === 'string' && pwd.trim()) data.systemSettings.a1planapi.pwd = pwd.trim();
+        if (mode === 'live' || mode === 'sandbox') data.systemSettings.a1planapi.mode = mode;
+        writeDb(data);
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({
+          success: true,
+          mode: data.systemSettings.a1planapi.mode || 'sandbox',
+          username: data.systemSettings.a1planapi.username || '',
+          hasPassword: Boolean(data.systemSettings.a1planapi.pwd)
+        }));
+      } catch (e) {
+        res.writeHead(500, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, error: e.message }));
+      }
+    });
+    return;
+  }
+
+  if (url === '/api/admin/a1planapi/usage' && req.method === 'GET') {
+    const data = readDb();
+    const cfg = getA1PlanConfig(data);
+    const usage = await a1planapi.usageStatus(cfg);
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify(usage));
     return;
   }
 
