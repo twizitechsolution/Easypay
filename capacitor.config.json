@@ -1,6 +1,6 @@
 {
   "appId": "com.easypay.app",
-  "appName": "EasyPay",
+  "appName": "EktaPay",
   "webDir": "public",
   "server": {
     "url": "https://champwars.com/app",

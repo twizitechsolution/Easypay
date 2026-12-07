@@ -1,4 +1,4 @@
-name: Build EasyPay Android APK
+name: Build EktaPay Android APK
 
 on:
   push:
@@ -37,6 +37,12 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      - name: Apply EktaPay Launcher Icons & App Name
+        run: |
+          cp -r deploy/android-icons/mipmap-* android/app/src/main/res/
+          cp deploy/android-icons/ic_launcher_background.xml android/app/src/main/res/values/ic_launcher_background.xml
+          sed -i 's/>EasyPay</>EktaPay</g' android/app/src/main/res/values/strings.xml
+
       - name: Add Android Camera & Media Permissions to Manifest
         run: |
           sed -i '/<manifest xmlns:android/a \    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />\n    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />' android/app/src/main/AndroidManifest.xml
@@ -50,25 +56,23 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: EasyPay-v1.0.62.apk
+          name: EktaPay-v1.0.85.apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
 
       - name: Publish GitHub Release with APK
         uses: softprops/action-gh-release@v2
         if: github.ref == 'refs/heads/main'
         with:
-          tag_name: v1.0.62
-          name: "EasyPay Android APK v1.0.62 (Live Server: champwars.com + A1Topup Recharge & All Updates)"
+          tag_name: v1.0.85
+          name: "EktaPay Android APK v1.0.85 (EktaPay Branding, Clean Icon & Latest Updates)"
           body: |
-            ## EasyPay Mobile Application APK v1.0.62 (Production Release)
-            Direct native Android APK connected live to Dedicated Server: https://champwars.com
+            ## EktaPay Mobile Application APK v1.0.85
+            Direct native Android APK connected live to Dedicated Server: https://champwars.com/app
 
-            ### Key Features Included in v1.0.62:
-            - Connected directly to live Ubuntu Dedicated Server (`https://champwars.com`)
-            - Full A1Topup Recharge & Bill Payment integration (Mobile Prepaid, Postpaid, Electricity, FASTag, DTH, LIC/Insurance, Broadband, Gas)
-            - Searchable Bottom-Sheet Operator & State/Circle pickers
-            - Auto operator & circle detection on mobile number input
-            - 4-digit Security PIN-gated wallet payments & Passbook ledger sync
+            ### Key Updates:
+            - Updated app name to **EktaPay** and transparent rounded EktaPay launcher icon (zero black border)
+            - Deposit Will Start Soon screen in Add Money
+            - Full A1PlanAPI, Agent & Team Report, and Ekta Pay Splash Screen updates
           files: android/app/build/outputs/apk/debug/app-debug.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
