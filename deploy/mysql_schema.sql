@@ -1,11 +1,6 @@
 -- Ekta Pay Dedicated Production MySQL Schema
--- Run automatically by server/db.js on startup, or manually via aaPanel phpMyAdmin / mysql CLI
-
-CREATE DATABASE IF NOT EXISTS ektapay_prod
-  CHARACTER SET utf8mb4
-  COLLATE utf8mb4_unicode_ci;
-
-USE ektapay_prod;
+-- Note: server/db.js creates all tables automatically on startup inside MYSQL_DATABASE.
+-- If importing manually via aaPanel / phpMyAdmin, select your database (e.g. ektapay-user) first.
 
 -- Atomic JSON state snapshot for system settings, catalogs, adminAuth & real-time recovery
 CREATE TABLE IF NOT EXISTS app_kv_store (
