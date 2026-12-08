@@ -119,7 +119,7 @@
               <h4>Corporate Office</h4>
               <ul>
                 <li><strong>Ekta Pay Private Limited</strong></li>
-                <li>Corporate Business Tower, India</li>
+                <li>DPT 808B, F-79 &amp; 80, DLF Prime Tower,<br>Industrial Area, Okhla Phase-1, New Delhi – 110020</li>
                 <li>Phone: <a href="tel:+919876548808">+91 98765 48808</a></li>
                 <li>Email: <a href="mailto:support@champwars.com">support@champwars.com</a></li>
                 <li>Web: <a href="https://champwars.com">https://champwars.com</a></li>
