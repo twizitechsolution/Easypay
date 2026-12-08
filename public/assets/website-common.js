@@ -120,9 +120,9 @@
               <ul>
                 <li><strong>Ekta Pay Private Limited</strong></li>
                 <li>DPT 808B, F-79 &amp; 80, DLF Prime Tower,<br>Industrial Area, Okhla Phase-1, New Delhi – 110020</li>
-                <li>Phone: <a href="tel:+919876548808">+91 98765 48808</a></li>
-                <li>Email: <a href="mailto:support@champwars.com">support@champwars.com</a></li>
-                <li>Web: <a href="https://champwars.com">https://champwars.com</a></li>
+                <li>Phone: <a href="tel:8989898989">8989898989</a></li>
+                <li>Email: <a href="mailto:support@ektapay.com">support@ektapay.com</a></li>
+                <li>Web: <a href="https://ektapay.com">https://ektapay.com</a></li>
               </ul>
             </div>
           </div>
