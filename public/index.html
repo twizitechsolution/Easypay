@@ -7600,29 +7600,14 @@
 
       <!-- Dynamic Payment Details Box -->
       <div id="depositMethodContentWrap" style="background: #FFFFFF; border: 1.5px solid #E2E8F0; border-radius: 18px; padding: 18px; margin-bottom: 16px;">
-        <!-- Deposit Will Start Soon Notice -->
-        <div id="depComingSoonNotice" style="text-align: center; padding: 26px 14px;">
-          <div style="width: 58px; height: 58px; border-radius: 18px; background: linear-gradient(135deg, #FFF7ED, #FFEDD5); border: 1.5px solid #FDBA74; color: #FF5722; display: inline-flex; align-items: center; justify-content: center; font-size: 24px; margin-bottom: 12px;">
-            <i class="fa-solid fa-clock"></i>
-          </div>
-          <div style="font-family: var(--font-heading); font-size: 18px; font-weight: 900; color: #0F172A;">Deposit Will Start Soon</div>
-          <div style="font-size: 12.5px; color: #64748B; margin-top: 6px; line-height: 1.5;">
-            Live wallet deposits via <strong>UPI</strong>, <strong>Bank Account</strong>, <strong>QR Code</strong> &amp; <strong>USDT (TRC-20)</strong> are currently under activation and will start soon.
-          </div>
-          <div style="margin-top: 14px; display: inline-flex; align-items: center; gap: 6px; background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; padding: 5px 12px; border-radius: 999px; font-size: 11px; font-weight: 800;">
-            <i class="fa-solid fa-shield-halved"></i> Bank-Grade Rail Activation in Progress
-          </div>
-        </div>
-
-        <!-- Hidden Legacy Panels (Demo details hidden until live launch) -->
-        <div style="display: none;">
+        <div id="depMethodDetailsInner">
         <!-- UPI Details Panel -->
         <div id="depPanel_upi">
           <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
             <div>
               <div style="font-size: 14px; font-weight: 800; color: #0F172A;" id="depUpiTitle">UPI / QR Details</div>
               <div style="font-size: 11px; color: #64748B; margin-top: 2px;">
-                Account Holder: <strong id="depUpiHolder" style="color: #0F172A;">Lucifer Finer Solutions Private Limited</strong>
+                Account Holder: <strong id="depUpiHolder" style="color: #0F172A;">Ekta Pay</strong>
               </div>
             </div>
             <span style="background: #ECFDF5; color: #059669; font-size: 10px; font-weight: 800; padding: 3px 9px; border-radius: 999px;">Verified</span>
@@ -7631,7 +7616,7 @@
           <div style="background: #FFF8F5; border: 1.5px dashed #FDBA74; border-radius: 12px; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;">
             <div>
               <span style="font-size: 10px; color: #9A3412; text-transform: uppercase; font-weight: 800; display: block;">UPI ID</span>
-              <code id="depUpiIdText" style="font-size: 14px; font-weight: 800; color: #FF5722;">yourbachatpay@kotak</code>
+              <code id="depUpiIdText" style="font-size: 14px; font-weight: 800; color: #FF5722;">Loading...</code>
             </div>
             <button type="button" onclick="copyTextToClipboard(document.getElementById('depUpiIdText').innerText)" style="background: #FF5722; color: #FFFFFF; border: none; border-radius: 8px; padding: 7px 14px; font-size: 11.5px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;">
               <i class="fa-regular fa-copy"></i> Copy
@@ -7644,12 +7629,12 @@
               <i class="fa-solid fa-qrcode" style="color: #FF5722;"></i> Scan this QR with GPay, PhonePe or Paytm
             </div>
             <div style="display: inline-block; background: white; padding: 10px; border-radius: 12px; border: 1px solid #E2E8F0; box-shadow: 0 2px 8px rgba(0,0,0,0.06);">
-              <img id="depDynamicQrImg" src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=upi%3A%2F%2Fpay%3Fpa%3Dyourbachatpay%40kotak%26pn%3DLucifer%2520Finer%2520Solutions%26am%3D1000%26cu%3DINR" style="width: 170px; height: 170px; object-fit: contain; display: block;" alt="UPI QR">
+              <img id="depDynamicQrImg" src="" style="width: 170px; height: 170px; object-fit: contain; display: block;" alt="UPI QR">
             </div>
             <div style="margin-top: 8px; font-size: 12.5px; font-weight: 800; color: #0F172A;" id="depQrAmountLabel">
               Paying Amount: <span style="color:#059669;">₹1,000</span>
             </div>
-            <div style="font-size: 10px; color: #64748B; font-family: monospace; margin-top: 2px;">TID: 68359529</div>
+            <div id="depUpiTidLabel" style="font-size: 10px; color: #64748B; font-family: monospace; margin-top: 2px;"></div>
           </div>
         </div>
 
@@ -7706,11 +7691,11 @@
           <i class="fa-solid fa-circle-info" style="color: #D97706; font-size: 14px; margin-top: 1px;"></i>
           <span><strong>Note:</strong> Payment verification & wallet settlement takes 5-30 minutes upon admin verification. Submit transaction UTR below.</span>
         </div>
-        </div><!-- end hidden legacy panels -->
+        </div>
       </div>
 
-      <!-- Transaction Verification & Proof Submission (Hidden until Deposit starts) -->
-      <div style="display: none; background: #FFFFFF; border: 1.5px solid #E2E8F0; border-radius: 18px; padding: 18px; margin-bottom: 18px;">
+      <!-- Transaction Verification & Proof Submission -->
+      <div id="depProofSubmitCard" style="display: block; background: #FFFFFF; border: 1.5px solid #E2E8F0; border-radius: 18px; padding: 18px; margin-bottom: 18px;">
         <div style="font-size: 13px; font-weight: 800; color: #0F172A; margin-bottom: 12px; display: flex; align-items: center; gap: 6px;">
           <span style="width: 20px; height: 20px; border-radius: 50%; background: #FF5722; color: white; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 900;">2</span>
           SUBMIT PAYMENT PROOF
@@ -17212,22 +17197,44 @@
     // =======================================================
     let selectedDepositMethod = 'upi';
     let currentDepositProofBase64 = '';
+    window.currentUsdtDepositRate = 92.5;
 
     function openAddFundsModal() {
-      // Refresh platform payment settings
+      // Refresh live platform payment settings configured in Admin Panel
       fetch(API_BASE + '/api/admin/payment-settings')
         .then(r => r.json())
         .then(data => {
-          if (data && data.upi) {
+          const s = (data && (data.settings || data)) || {};
+          if (s.upi) {
             const upiTxt = document.getElementById('depUpiIdText');
-            if (upiTxt && data.upi.upiId) upiTxt.innerText = data.upi.upiId;
-            const bankAcc = document.getElementById('depBankAccNum');
-            if (bankAcc && data.bank.accountNumber) bankAcc.innerText = data.bank.accountNumber;
-            const bankIfsc = document.getElementById('depBankIfsc');
-            if (bankIfsc && data.bank.ifsc) bankIfsc.innerText = data.bank.ifsc;
-            const usdtAddr = document.getElementById('depUsdtAddressText');
-            if (usdtAddr && data.usdt.address) usdtAddr.innerText = data.usdt.address;
+            if (upiTxt && s.upi.upiId) upiTxt.innerText = s.upi.upiId;
+            const upiHolder = document.getElementById('depUpiHolder');
+            if (upiHolder && s.upi.accountHolder) upiHolder.innerText = s.upi.accountHolder;
+            const upiTid = document.getElementById('depUpiTidLabel');
+            if (upiTid) upiTid.innerText = s.upi.merchantTid || '';
           }
+          if (s.bank) {
+            const bName = document.getElementById('depBankName');
+            if (bName && s.bank.bankName) bName.innerText = s.bank.bankName;
+            const bHolder = document.getElementById('depBankHolder');
+            if (bHolder && s.bank.accountHolder) bHolder.innerText = s.bank.accountHolder;
+            const bAcc = document.getElementById('depBankAccountNo');
+            if (bAcc && s.bank.accountNumber) bAcc.innerText = s.bank.accountNumber;
+            const bIfsc = document.getElementById('depBankIfsc');
+            if (bIfsc && (s.bank.ifscCode || s.bank.ifsc)) bIfsc.innerText = s.bank.ifscCode || s.bank.ifsc;
+            const bBranch = document.getElementById('depBankBranch');
+            if (bBranch && s.bank.branch) bBranch.innerText = s.bank.branch;
+          }
+          if (s.usdt) {
+            const usdtAddr = document.getElementById('depUsdtAddress');
+            if (usdtAddr && (s.usdt.walletAddress || s.usdt.address)) {
+              usdtAddr.innerText = s.usdt.walletAddress || s.usdt.address;
+            }
+            if (s.usdt.exchangeRateInr) {
+              window.currentUsdtDepositRate = Number(s.usdt.exchangeRateInr) || 92.5;
+            }
+          }
+          updateAddFundsQrDynamic();
         })
         .catch(() => {});
 
@@ -17291,11 +17298,14 @@
       const amtInput = document.getElementById('addFundsAmountInput');
       const amt = parseFloat(amtInput ? amtInput.value : 0) || 1000;
       const upiIdEl = document.getElementById('depUpiIdText');
-      const upiId = (upiIdEl ? upiIdEl.innerText : '') || 'yourbachatpay@kotak';
+      const upiIdRaw = upiIdEl ? upiIdEl.innerText.trim() : '';
+      const upiId = (upiIdRaw && upiIdRaw !== 'Loading...') ? upiIdRaw : '';
+      const holderEl = document.getElementById('depUpiHolder');
+      const holderName = (holderEl && holderEl.innerText.trim()) || 'Ekta Pay';
 
       const qrImg = document.getElementById('depDynamicQrImg');
-      if (qrImg) {
-        const upiPayload = 'upi://pay?pa=' + encodeURIComponent(upiId) + '&pn=Lucifer%20Finer%20Solutions&am=' + amt + '&cu=INR';
+      if (qrImg && upiId) {
+        const upiPayload = 'upi://pay?pa=' + encodeURIComponent(upiId) + '&pn=' + encodeURIComponent(holderName) + '&am=' + amt + '&cu=INR';
         qrImg.src = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=' + encodeURIComponent(upiPayload);
       }
 
@@ -17306,8 +17316,9 @@
 
       const usdtEq = document.getElementById('depUsdtEquivalent');
       if (usdtEq) {
-        const usdtAmt = (amt / 92.5).toFixed(2);
-        usdtEq.innerHTML = 'Equivalent Amount: <span style="color:#097939;">~' + '$' + usdtAmt + ' USDT</span> (Rate: ₹92.50)';
+        const rate = Number(window.currentUsdtDepositRate || 92.5);
+        const usdtAmt = (amt / rate).toFixed(2);
+        usdtEq.innerHTML = 'Equivalent Amount: <span style="color:#097939;">~' + '$' + usdtAmt + ' USDT</span> (Rate: ₹' + rate.toFixed(2) + ')';
       }
     }
 
@@ -17360,6 +17371,10 @@
       }
 
       const u = appData.user || {};
+      if (!u.id || !u.mobile) {
+        showToast('Please log in before submitting a deposit request');
+        return;
+      }
       const methodNames = {
         'upi': 'Instant UPI',
         'bank': 'Bank Transfer',
