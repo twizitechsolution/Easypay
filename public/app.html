@@ -9671,7 +9671,9 @@
                 '<div style="font-size: 11px; color: #64748B;">' + (b.category || 'FD') + ' • ' + rate + '% p.m. (Daily Payout)</div>' +
               '</div>' +
             '</div>' +
-            '<span style="background: #ECFDF5; color: #059669; font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 999px; white-space: nowrap;">DICGC Insured</span>' +
+            (b.locked || b.isAutoDepositFd
+              ? '<span style="background: #FEF3C7; color: #B45309; font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 999px; white-space: nowrap;"><i class="fa-solid fa-lock"></i> 6M Locked FD</span>'
+              : '<span style="background: #ECFDF5; color: #059669; font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 999px; white-space: nowrap;">DICGC Insured</span>') +
           '</div>' +
           '<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px dashed #E2E8F0;">' +
             '<div>' +
@@ -11456,12 +11458,22 @@
       `).join('');
     }
 
+    function ensureWalletBalance(requiredAmt, label) {
+      const amt = Number(requiredAmt || 0);
+      const avail = Number((appData && appData.user && appData.user.walletBalance) || 0);
+      if (avail < amt) {
+        const msg = 'Insufficient fund! Required: ₹' + amt.toLocaleString('en-IN') + ', Available: ₹' + avail.toLocaleString('en-IN', { minimumFractionDigits: 2 }) + '. Please add money to your wallet.';
+        showToast(msg);
+        return false;
+      }
+      return true;
+    }
+
     async function executeProductPurchase(prodId) {
       const product = dropshipProducts.find(p => p.id === prodId);
       if (!product) return;
 
-      if ((appData.user.walletBalance || 0) < product.price) {
-        showToast('Insufficient wallet balance. Please add money.');
+      if (!ensureWalletBalance(product.price, 'Shopping')) {
         openAddMoneyModal();
         return;
       }
@@ -11469,22 +11481,29 @@
       openBizLoader('Placing Order via Wallet...', 1200);
 
       try {
+        const u = appData.user || {};
         const res = await fetch(API_BASE + '/api/buy-gift-card', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
+            userId: u.id,
+            userMobile: u.mobile,
             cardId: 'flipkart',
             denomination: product.price,
             paymentMethod: 'Wallet'
           })
         });
-
+        const data = await res.json();
         setTimeout(() => {
-          showToast(`🎉 Order placed successfully for ${product.title}! Delivered in 2-3 days.`);
-          loadData();
+          if (res.ok && data.success) {
+            showToast(`🎉 Order placed successfully for ${product.title}! Delivered in 2-3 days.`);
+            loadData();
+          } else {
+            showToast(data.error || 'Insufficient fund. Please add money to your wallet.');
+          }
         }, 1200);
       } catch (e) {
-        showToast('Order placed successfully! ₹' + product.price + ' deducted from wallet.');
+        showToast('Network error placing order. Please try again.');
       }
     }
 
@@ -12120,15 +12139,21 @@
         showToast('Please enter a valid number');
         return;
       }
+      if (!ensureWalletBalance(currentRechargeAmount, currentRechargeService)) {
+        return;
+      }
 
       closeModal('rechargeFlowModal');
       openBizLoader('Connecting to NPCI Bharat Connect...', 1500);
 
       try {
+        const u = appData.user || {};
         const res = await fetch(API_BASE + '/api/recharge', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
+            userId: u.id,
+            userMobile: u.mobile,
             serviceType: currentRechargeService,
             operator: currentRechargeOperator,
             number: num,
@@ -12140,13 +12165,16 @@
 
         const data = await res.json();
         setTimeout(() => {
-          showToast(`🎉 ${currentRechargeService} of ₹${currentRechargeAmount} Successful! Txn: ${data.txnId || 'TXN_SUCCESS'}`);
-          loadData();
+          if (res.ok && data.success) {
+            showToast(`🎉 ${currentRechargeService} of ₹${currentRechargeAmount} Successful! Txn: ${data.txnId || (data.transaction && data.transaction.id) || 'TXN_SUCCESS'}`);
+            loadData();
+          } else {
+            showToast(data.error || 'Insufficient fund! Please add money to your wallet.');
+          }
         }, 1500);
       } catch (e) {
         setTimeout(() => {
-          showToast(`${currentRechargeService} of ₹${currentRechargeAmount} processed successfully!`);
-          loadData();
+          showToast('Network error processing recharge. Please try again.');
         }, 1500);
       }
     }
@@ -12261,17 +12289,31 @@
 
 
     async function executeUpiSendPayment() {
-      const recipient = document.getElementById('sendUpiRecipientInput').value.trim() || 'rahul@okhdfcbank';
-      const amount = parseFloat(document.getElementById('sendUpiAmountInput').value) || 100;
+      const recipient = document.getElementById('sendUpiRecipientInput').value.trim();
+      const amount = parseFloat(document.getElementById('sendUpiAmountInput').value) || 0;
+      if (!recipient) {
+        showToast('Please enter a valid UPI ID or mobile number');
+        return;
+      }
+      if (amount <= 0) {
+        showToast('Please enter a valid amount');
+        return;
+      }
+      if (!ensureWalletBalance(amount, 'UPI Transfer')) {
+        return;
+      }
 
       closeModal('sendMoneyModal');
       openBizLoader('Sending ₹' + amount + ' via UPI...', 1500);
 
       try {
+        const u = appData.user || {};
         const res = await fetch(API_BASE + '/api/upi/send', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
+            userId: u.id,
+            userMobile: u.mobile,
             recipient: recipient,
             amount: amount,
             note: 'Paid via Ekta Pay',
@@ -12281,17 +12323,16 @@
         const data = await res.json();
 
         setTimeout(() => {
-          if (res.ok) {
+          if (res.ok && data.success) {
             showToast(`✅ Paid ₹${amount} to ${recipient}! UTR: ${data.utr}`);
             loadData();
           } else {
-            showToast(data.error || 'Payment failed');
+            showToast(data.error || 'Insufficient fund! Payment failed.');
           }
         }, 1500);
       } catch (e) {
         setTimeout(() => {
-          showToast('Payment processed via UPI!');
-          loadData();
+          showToast('Network error processing UPI payment.');
         }, 1500);
       }
     }
@@ -12944,6 +12985,11 @@
     }
 
     function proceedToPinFromPaySource() {
+      const p = currentPendingPayment || pendingGiftCardPurchase || {};
+      const reqAmt = Number(p.amount || 0);
+      if (reqAmt > 0 && !ensureWalletBalance(reqAmt, p.type || 'Payment')) {
+        return;
+      }
       closeModal('payFromSourceModal');
       updatePinModalHeader(currentPendingPayment);
 
@@ -12991,23 +13037,125 @@
           }
         }
 
-        // Deduct from wallet balance locally immediately for snappy UI
-        try {
-          if (appData && appData.user) {
-            appData.user.walletBalance = Math.max(0, Math.round((Number(appData.user.walletBalance || 0) - amt) * 100) / 100);
-            updateWalletDisplay();
-            renderWallet();
-          }
-        } catch(e) { console.warn('Wallet deduct error:', e); }
+        // Strict pre-check before any UI transition
+        if (!ensureWalletBalance(amt, p.type || 'Payment')) {
+          closeModal('securityPinModal');
+          return;
+        }
 
         // Dynamic Unique UTR
         const utr = 'EPY' + Math.floor(100000000 + Math.random() * 900000000);
-        const loggedMobile = localStorage.getItem('easypay_logged_mobile') || (appData && appData.user && appData.user.mobile) || '7013893165';
+        const loggedMobile = (appData && appData.user && appData.user.mobile) || localStorage.getItem('easypay_logged_mobile') || '';
+        const u = appData.user || {};
+        const isGiftCard = (p.type === 'Gift Card Purchase' || !!p.brand);
 
-        // Play audio chime
+        // Pre-compute voucher details if gift card
+        let voucherCode = '';
+        let voucherPin = '';
+        let validTill = '';
+        if (isGiftCard && p.brand) {
+          const brand = p.brand;
+          voucherCode = 'HB-' + (brand.name || 'GIFT').substring(0, 4).toUpperCase().replace(/[^A-Z]/g, 'X') + '-' + Math.floor(10000000 + Math.random() * 90000000);
+          voucherPin = Math.floor(100000 + Math.random() * 900000).toString();
+          validTill = new Date(Date.now() + 365*24*3600*1000).toISOString().split('T')[0];
+        }
+
+        // REAL-TIME DATABASE SYNC FIRST: Never show success screen unless backend approves & deducts balance
+        let apiSuccess = false;
+        let apiResult = null;
+        if (p.isWithdrawal) {
+          const wRes = await fetch((typeof API_BASE !== 'undefined' ? API_BASE : '') + '/api/withdrawal/request', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              userId: u.id || '',
+              userName: u.name || '',
+              userMobile: loggedMobile,
+              methodType: p.methodType || 'bank',
+              methodLabel: p.recipientName || 'Bank Withdrawal',
+              destinationDetails: p.destinationDetails || {},
+              amountInr: amt,
+              amountUsdt: p.amountUsdt || null,
+              usdtRate: p.usdtRate || null,
+              note: p.note || ''
+            })
+          });
+          apiResult = await wRes.json();
+          if (!wRes.ok || !apiResult.success) {
+            closeModal('securityPinModal');
+            showToast(apiResult.error || 'Insufficient fund for withdrawal.');
+            return;
+          }
+          apiSuccess = true;
+        } else {
+          const reqType = isGiftCard ? 'GIFT_CARD' : (
+            (p.type === 'Mobile Recharge' || p.type === 'Recharge' || p.type === 'Electricity' || p.type === 'DTH' || p.type === 'FASTag') ? 'RECHARGE' : (
+              (p.type === 'Mall Order Checkout' || p.type === 'Product Purchase' || p.type === 'Shopping') ? 'SHOPPING' : 'UPI_TRANSFER'
+            )
+          );
+          const txPayload = {
+            type: reqType,
+            category: isGiftCard ? 'Gift Card' : (reqType === 'RECHARGE' ? 'Recharge' : (reqType === 'SHOPPING' ? 'Shopping' : 'Money Transfer')),
+            amount: amt,
+            title: recName,
+            recipientName: p.recipientName || recName,
+            recipientQuery: p.recipientSubtitle || '',
+            utr: utr,
+            userId: u.id || '',
+            userMobile: loggedMobile,
+            details: {
+              brand: p.brand ? p.brand.name : '',
+              brandName: p.brand ? p.brand.name : '',
+              brandId: p.brand ? p.brand.id : '',
+              faceValue: p.faceValue || amt,
+              discount: p.discount || 0,
+              voucherCode: voucherCode,
+              voucherPin: voucherPin,
+              validTill: validTill,
+              items: p.items || null,
+              operator: p.operator || null,
+              rechargeNumber: p.rechargeNumber || null
+            }
+          };
+          const res = await fetch((typeof API_BASE !== 'undefined' ? API_BASE : '') + '/api/wallet/transact', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(txPayload)
+          });
+          apiResult = await res.json();
+          if (!res.ok || !apiResult.success) {
+            closeModal('securityPinModal');
+            showToast(apiResult.error || 'Insufficient fund! Please add money to your wallet.');
+            return;
+          }
+          apiSuccess = true;
+        }
+
+        if (!apiSuccess) return;
+
+        // Play audio chime & update local state from confirmed server balance
         try { playWebAudioTone(880, 0.2); } catch(e){}
+        if (appData && appData.user && typeof apiResult.newBalance === 'number') {
+          appData.user.walletBalance = apiResult.newBalance;
+          localStorage.setItem('easypay_session_user', JSON.stringify(appData.user));
+          updateWalletDisplay();
+          renderWallet();
+        }
+        if (apiResult.transaction) {
+          if (!appData.transactions) appData.transactions = [];
+          appData.transactions.unshift(apiResult.transaction);
+          renderTransactions();
+          if (typeof renderPassbookTransactionsLedger === 'function') renderPassbookTransactionsLedger();
+        }
+        if (apiResult.voucher) {
+          if (!appData.vouchers) appData.vouchers = [];
+          appData.vouchers.unshift(apiResult.voucher);
+          if (!appData.giftVouchersPurchased) appData.giftVouchersPurchased = [];
+          appData.giftVouchersPurchased.unshift(apiResult.voucher);
+          if (typeof renderGiftHistoryOrders === 'function') renderGiftHistoryOrders();
+        }
 
-        // Transition views inside the same modal
+        // Transition views inside the same modal ONLY after confirmed server success
         const keypadView = document.getElementById('pinModalKeypadView');
         const successView = document.getElementById('pinModalSuccessView');
         const amtText = document.getElementById('pinSuccessAmountText');
@@ -13018,45 +13166,30 @@
         const voucherCard = document.getElementById('pinSuccessVoucherCard');
 
         if (amtText) amtText.innerText = '₹' + amt.toFixed(2);
-        if (recText) recText.innerText = recName;
-        if (utrText) utrText.innerText = utr;
+        if (recText) recText.innerText = p.isWithdrawal ? 'Withdrawal Requested (Pending Admin Approval)' : recName;
+        if (utrText) utrText.innerText = (p.isWithdrawal && apiResult.withdrawal) ? apiResult.withdrawal.id : utr;
 
         const now = new Date();
         const dateStr = now.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
         const timeStr = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true }).toLowerCase();
         if (dtText) dtText.innerText = dateStr + ', ' + timeStr;
-
-        const userMobile = loggedMobile.slice(-4) || '3165';
         if (fromText) fromText.innerText = 'E-Pay Wallet';
 
-        // Pre-compute voucher details if gift card
-        let voucherCode = '';
-        let voucherPin = '';
-        let validTill = '';
-        const isGiftCard = (p.type === 'Gift Card Purchase' || !!p.brand);
-
-        if (isGiftCard && p.brand) {
+        if (isGiftCard && p.brand && voucherCard) {
           const brand = p.brand;
-          voucherCode = 'HB-' + (brand.name || 'GIFT').substring(0, 4).toUpperCase().replace(/[^A-Z]/g, 'X') + '-' + Math.floor(10000000 + Math.random() * 90000000);
-          voucherPin = Math.floor(100000 + Math.random() * 900000).toString();
-          validTill = new Date(Date.now() + 365*24*3600*1000).toISOString().split('T')[0];
-
-          if (voucherCard) {
-            voucherCard.style.display = 'block';
-            const brandTag = document.getElementById('pinVoucherBrandTag');
-            const bachatTag = document.getElementById('pinVoucherBachatTag');
-            const codeEl = document.getElementById('pinVoucherCodeText');
-            const pinEl = document.getElementById('pinVoucherPinText');
-            const expEl = document.getElementById('pinVoucherExpiryText');
-
-            if (brandTag) brandTag.innerText = (brand.name || 'GIFT VOUCHER').toUpperCase() + ' ISSUED';
-            if (bachatTag) bachatTag.innerText = '+₹' + (p.discount || 0).toFixed(2) + ' Bachat';
-            if (codeEl) codeEl.innerText = voucherCode;
-            if (pinEl) pinEl.innerText = voucherPin;
-            if (expEl) expEl.innerText = 'Valid for 1 Year';
-          }
-        } else {
-          if (voucherCard) voucherCard.style.display = 'none';
+          voucherCard.style.display = 'block';
+          const brandTag = document.getElementById('pinVoucherBrandTag');
+          const bachatTag = document.getElementById('pinVoucherBachatTag');
+          const codeEl = document.getElementById('pinVoucherCodeText');
+          const pinEl = document.getElementById('pinVoucherPinText');
+          const expEl = document.getElementById('pinVoucherExpiryText');
+          if (brandTag) brandTag.innerText = (brand.name || 'GIFT VOUCHER').toUpperCase() + ' ISSUED';
+          if (bachatTag) bachatTag.innerText = '+₹' + (p.discount || 0).toFixed(2) + ' Bachat';
+          if (codeEl) codeEl.innerText = voucherCode;
+          if (pinEl) pinEl.innerText = voucherPin;
+          if (expEl) expEl.innerText = 'Valid for 1 Year';
+        } else if (voucherCard) {
+          voucherCard.style.display = 'none';
         }
 
         if (keypadView) keypadView.style.display = 'none';
@@ -13064,119 +13197,10 @@
           successView.style.display = 'block';
           successView.style.animation = 'scaleIn 0.3s cubic-bezier(0.16, 1, 0.3, 1)';
         }
-
-        // REAL-TIME DATABASE SYNC: Withdrawal Request vs Standard Transaction
-        try {
-          if (p.isWithdrawal) {
-            const u = appData.user || {};
-            const wRes = await fetch((typeof API_BASE !== 'undefined' ? API_BASE : '') + '/api/withdrawal/request', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                userId: u.id || 'EPY98808',
-                userName: u.name || 'Nirod Behera',
-                userMobile: loggedMobile,
-                methodType: p.methodType || 'bank',
-                methodLabel: p.recipientName || 'Bank Withdrawal',
-                destinationDetails: p.destinationDetails || {},
-                amountInr: amt,
-                amountUsdt: p.amountUsdt || null,
-                usdtRate: p.usdtRate || null,
-                note: p.note || ''
-              })
-            });
-            if (wRes.ok) {
-              const wData = await wRes.json();
-              if (wData.success) {
-                if (appData && appData.user) {
-                  appData.user.walletBalance = wData.newBalance;
-                  localStorage.setItem('easypay_session_user', JSON.stringify(appData.user));
-                  updateWalletDisplay();
-                  renderWallet();
-                }
-                if (!appData.transactions) appData.transactions = [];
-                appData.transactions.unshift(wData.transaction);
-                renderTransactions();
-                if (typeof renderPassbookTransactionsLedger === 'function') renderPassbookTransactionsLedger();
-                if (utrText && wData.withdrawal) utrText.innerText = wData.withdrawal.id;
-                if (recText) recText.innerText = 'Withdrawal Requested (Pending Admin Approval)';
-              }
-            }
-          } else {
-            const reqType = isGiftCard ? 'GIFT_CARD' : (
-              (p.type === 'Mobile Recharge' || p.type === 'Recharge' || p.type === 'Electricity' || p.type === 'DTH' || p.type === 'FASTag') ? 'RECHARGE' : (
-                (p.type === 'Mall Order Checkout' || p.type === 'Product Purchase' || p.type === 'Shopping') ? 'SHOPPING' : 'UPI_TRANSFER'
-              )
-            );
-
-            const txPayload = {
-              type: reqType,
-              category: isGiftCard ? 'Gift Card' : (reqType === 'RECHARGE' ? 'Recharge' : (reqType === 'SHOPPING' ? 'Shopping' : 'Money Transfer')),
-              amount: amt,
-              title: recName,
-              recipientName: p.recipientName || recName,
-              recipientQuery: p.recipientSubtitle || '',
-              utr: utr,
-              userMobile: loggedMobile,
-              details: {
-                brand: p.brand ? p.brand.name : '',
-                brandName: p.brand ? p.brand.name : '',
-                brandId: p.brand ? p.brand.id : '',
-                faceValue: p.faceValue || amt,
-                discount: p.discount || 0,
-                voucherCode: voucherCode,
-                voucherPin: voucherPin,
-                validTill: validTill,
-                items: p.items || null,
-                operator: p.operator || null,
-                rechargeNumber: p.rechargeNumber || null
-              }
-            };
-
-            const res = await fetch((typeof API_BASE !== 'undefined' ? API_BASE : '') + '/api/wallet/transact', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(txPayload)
-            });
-
-            if (res.ok) {
-              const result = await res.json();
-              if (result.success) {
-                if (appData && appData.user) {
-                  appData.user.walletBalance = result.newBalance;
-                  localStorage.setItem('easypay_session_user', JSON.stringify(appData.user));
-                  updateWalletDisplay();
-                  renderWallet();
-                }
-
-                if (!appData.transactions) appData.transactions = [];
-                appData.transactions.unshift(result.transaction);
-                renderTransactions();
-                if (typeof renderPassbookTransactionsLedger === 'function') {
-                  renderPassbookTransactionsLedger();
-                }
-
-                if (result.voucher) {
-                  if (!appData.vouchers) appData.vouchers = [];
-                  appData.vouchers.unshift(result.voucher);
-                  if (!appData.giftVouchersPurchased) appData.giftVouchersPurchased = [];
-                  appData.giftVouchersPurchased.unshift(result.voucher);
-                  if (typeof renderGiftHistoryOrders === 'function') {
-                    renderGiftHistoryOrders();
-                  }
-                }
-              }
-            }
-          }
-        } catch(apiErr) {
-          console.warn('Real-time database sync API call error:', apiErr);
-        }
       } catch(err) {
-        console.error('Fatal in showInlinePinPaymentSuccess:', err);
-        const keypadView = document.getElementById('pinModalKeypadView');
-        const successView = document.getElementById('pinModalSuccessView');
-        if (keypadView) keypadView.style.display = 'none';
-        if (successView) successView.style.display = 'block';
+        console.error('Payment sync error in showInlinePinPaymentSuccess:', err);
+        closeModal('securityPinModal');
+        showToast('Payment failed or insufficient wallet balance.');
       }
     }
 
@@ -16658,8 +16682,9 @@
 
         // Deduct from wallet via backend transaction engine
         const utrNum = 'EPY' + Math.floor(100000000 + Math.random() * 900000000);
+        let walletDebited = false;
         try {
-          await fetch(API_BASE + '/api/wallet/transact', {
+          const txRes = await fetch(API_BASE + '/api/wallet/transact', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -16670,23 +16695,32 @@
               recipientName: 'Ekta Pay Mall Store',
               recipientQuery: 'mall@ektapay',
               utr: utrNum,
-              userMobile: u.mobile || '7013893165',
+              userId: u.id || '',
+              userMobile: u.mobile || '',
               note: 'Mall Order: ' + shoppingCart.length + ' item(s)'
             })
           });
-          u.walletBalance = Math.round(Math.max(0, currentBal - payable) * 100) / 100;
+          const txData = await txRes.json();
+          if (!txRes.ok || !txData.success) {
+            showToast(txData.error || 'Insufficient fund! Please add money to your wallet.');
+            return;
+          }
+          walletDebited = true;
+          u.walletBalance = typeof txData.newBalance === 'number' ? txData.newBalance : Math.round(Math.max(0, currentBal - payable) * 100) / 100;
           renderWalletBalances();
         } catch (e) {
-          console.error(e);
+          showToast('Network error verifying wallet balance.');
+          return;
         }
       }
 
       const orderId = 'ORD-' + Math.floor(100000 + Math.random() * 900000);
       const orderPayload = {
         id: orderId,
-        userId: u.id || 'EPY31650',
+        userId: u.id || '',
         userName: name,
         userMobile: phone,
+        walletAlreadyDebited: selectedCheckoutPaymentMethod === 'wallet',
         items: [...shoppingCart],
         subtotal: subtotal,
         discount: discount,
