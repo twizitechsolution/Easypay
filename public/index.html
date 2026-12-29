@@ -6185,7 +6185,7 @@
             </div>
             <div>
               <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                <span class="profile-meta-name" id="profileAccountName" onclick="openProfileEditModal()" style="cursor:pointer;">Nirod Behera</span>
+                <span class="profile-meta-name" id="profileAccountName" onclick="openProfileEditModal()" style="cursor:pointer;">Rajkumar</span>
                 <span id="profileAccountStatusBadge" class="badge badge-green" style="font-size: 10px; padding: 2px 8px; font-weight: 800; border-radius: 999px;">
                   <i class="fa-solid fa-circle-check"></i> Active
                 </span>
@@ -6638,7 +6638,7 @@
           <div style="display: inline-flex; align-items: center; gap: 6px; background: #DCFCE7; color: #047857; font-size: 10.5px; font-weight: 900; padding: 3px 10px; border-radius: 999px; margin-bottom: 6px;">
             <i class="fa-solid fa-trophy"></i> CONGRATULATIONS! WINNER ANNOUNCED
           </div>
-          <div style="font-family: var(--font-heading); font-size: 20px; font-weight: 900; color: #0F172A;" id="giftboxWinnerName">Nirod Behera</div>
+          <div style="font-family: var(--font-heading); font-size: 20px; font-weight: 900; color: #0F172A;" id="giftboxWinnerName">Rajkumar</div>
           <div style="font-size: 12px; font-weight: 700; color: #64748B; margin-top: 2px;" id="giftboxWinnerTicket">Ticket #TKT-SUN-42569</div>
           <div style="margin-top: 8px; display: inline-flex; align-items: center; gap: 6px; background: linear-gradient(135deg, #FF5722, #FF7043); color: #FFFFFF; font-size: 13px; font-weight: 900; padding: 6px 14px; border-radius: 10px;" id="giftboxWinnerPrize">Won ₹25,000 Mega Cash</div>
           <div style="margin-top: 8px;">
@@ -7799,7 +7799,7 @@
           <label style="font-size: 12px; font-weight: 600; color: #64748B;">First Name</label>
           <span style="font-size: 11px; font-weight: 700; color: #FF6E40; cursor: pointer;" onclick="toggleMiddleNameInput()">ADD MIDDLE NAME</span>
         </div>
-        <input type="text" id="editFirstNameInput" value="Nirod" style="width: 100%; border: 1.5px solid #CBD5E1; border-radius: 12px; padding: 12px 14px; font-size: 14px; font-weight: 600; color: #0F172A; outline: none;" placeholder="First Name">
+        <input type="text" id="editFirstNameInput" value="Rajkumar" style="width: 100%; border: 1.5px solid #CBD5E1; border-radius: 12px; padding: 12px 14px; font-size: 14px; font-weight: 600; color: #0F172A; outline: none;" placeholder="First Name">
       </div>
 
       <!-- Middle Name (Optional toggle) -->
@@ -7829,7 +7829,7 @@
           <label style="font-size: 12px; font-weight: 600; color: #64748B;">Email Address</label>
           <span style="font-size: 11px; font-weight: 700; color: #FF6E40; cursor: pointer;" onclick="verifyEmailAction()">VERIFY</span>
         </div>
-        <input type="email" id="editEmailInput" value="nirodbehera220@gmail.com" style="width: 100%; border: 1.5px solid #CBD5E1; border-radius: 12px; padding: 12px 14px; font-size: 14px; font-weight: 600; color: #0F172A; outline: none;" placeholder="Email Address">
+        <input type="email" id="editEmailInput" value="rajkumar@ektapay.com" style="width: 100%; border: 1.5px solid #CBD5E1; border-radius: 12px; padding: 12px 14px; font-size: 14px; font-weight: 600; color: #0F172A; outline: none;" placeholder="Email Address">
       </div>
       <div style="font-size: 11px; color: #D97706; font-weight: 600; display: flex; align-items: center; gap: 4px; margin-bottom: 16px;">
         <span>Verification Pending</span>
@@ -10691,7 +10691,7 @@
       const payload = window.__latestLuckyDrawPayload || {};
       const ld = payload.luckyDraw || {};
       const pastDraws = (ld.pastDraws && ld.pastDraws.length) ? ld.pastDraws : [
-        { drawTitle: 'Sunday Mega Jackpot', date: 'Last Sunday • 8:00 PM', winnerName: 'Nirod Behera', ticketId: 'TKT-SUN-42569', prize: '₹25,000' },
+        { drawTitle: 'Sunday Mega Jackpot', date: 'Last Sunday • 8:00 PM', winnerName: 'Rajkumar', ticketId: 'TKT-SUN-42569', prize: '₹25,000' },
         { drawTitle: 'Sunday Mega Jackpot', date: '2 Weeks Ago • 8:00 PM', winnerName: 'Rahul Sharma', ticketId: 'TKT-SUN-31842', prize: '₹25,000' },
         { drawTitle: 'Sunday Mega Jackpot', date: '3 Weeks Ago • 8:00 PM', winnerName: 'Priya Patel', ticketId: 'TKT-SUN-19405', prize: '₹25,000' }
       ];
@@ -12447,10 +12447,10 @@
     // Open Profile Edit Modal (Screenshot 2)
     function openProfileEditModal() {
       const u = appData.user || {};
-      const fName = u.firstName || (u.name ? u.name.split(' ')[0] : 'Nirod');
+      const fName = u.firstName || (u.name ? u.name.split(' ')[0] : 'Rajkumar');
       const lName = u.lastName || (u.name ? u.name.split(' ').slice(1).join(' ') : 'behera');
       const mob = u.mobile || '9876548808';
-      const email = u.email || 'nirodbehera220@gmail.com';
+      const email = u.email || 'rajkumar@ektapay.com';
       const pincode = u.pincode || '751001';
 
       const firstInput = document.getElementById('editFirstNameInput');
@@ -12529,7 +12529,7 @@
     // Update all UI elements showing user info (Dynamic Name, Phone, User ID, Profile Pic, and Active Status)
     function syncUserProfileUI() {
       const u = appData.user || {};
-      const fullName = u.name || [u.firstName, u.lastName].filter(Boolean).join(' ') || 'Nirod Behera';
+      const fullName = u.name || [u.firstName, u.lastName].filter(Boolean).join(' ') || 'Rajkumar';
       const initials = ((u.firstName?.[0] || u.name?.[0] || 'N') + (u.lastName?.[0] || (u.name?.split(' ')?.[1]?.[0] || 'B'))).toUpperCase();
       const rawMob = String(u.mobile || '9876548808').replace(/\D/g, '');
       const dial = u.countryCode || localStorage.getItem('easypay_country_code') || '+91';
@@ -12623,7 +12623,7 @@
     // Open My QR Code Modal (Screenshot 3)
     function openQrCodeModal() {
       const u = appData.user || {};
-      const fullName = u.name || 'Nirod Behera';
+      const fullName = u.name || 'Rajkumar';
       const payId = u.payId || (u.mobile ? (u.mobile + '@ektapay') : '7013893165@ektapay');
       const maskedPayId = (u.maskedMobile || 'XXXXXX3165') + '@ektapay';
       const initials = ((u.firstName?.[0] || u.name?.[0] || 'A') + (u.lastName?.[0] || (u.name?.split(' ')?.[1]?.[0] || 'K'))).toUpperCase();
@@ -12690,7 +12690,7 @@
       const amt = 500;
       const u = appData.user || {};
       const payId = u.payId || '9876548808@ektapay';
-      const fullName = u.name || 'Nirod behera';
+      const fullName = u.name || 'Rajkumar';
       const upiUri = `upi://pay?pa=${payId}&pn=${encodeURIComponent(fullName)}&am=${amt}&cu=INR`;
       generateAndDisplayQr(upiUri, 'Amount: ₹' + amt);
       showToast('Dynamic QR generated for ₹' + amt);
@@ -13770,14 +13770,14 @@
           accountMasked: '3098XXXXXXXX8491',
           accountRaw: '30981928491',
           ifsc: 'SBIN0001234',
-          holderName: 'NIROD BEHERA',
+          holderName: 'RAJKUMAR',
           isPrimary: true
         },
         {
           id: 'pay_detail_2',
           type: 'upi',
           upiId: '7013893165@ektapay',
-          holderName: 'NIROD BEHERA',
+          holderName: 'RAJKUMAR',
           isPrimary: false
         },
         {
@@ -13807,7 +13807,7 @@
         let iconColor = '#2563EB';
         let title = item.bankName || 'Bank Account';
         let badge = item.ifsc || 'Bank';
-        const defaultHolder = (appData.user && appData.user.name ? appData.user.name.toUpperCase() : 'NIROD BEHERA');
+        const defaultHolder = (appData.user && appData.user.name ? appData.user.name.toUpperCase() : 'RAJKUMAR');
         let sub = (item.accountMasked || item.accountRaw || '') + ' • ' + (item.holderName || defaultHolder);
 
         if (item.type === 'upi') {
@@ -13875,14 +13875,14 @@
         newItem.accountRaw = acc;
         newItem.accountMasked = masked;
         newItem.ifsc = (ifsc || 'SBIN0001234').toUpperCase();
-        newItem.holderName = (holder || 'NIROD BEHERA').toUpperCase();
+        newItem.holderName = (holder || 'RAJKUMAR').toUpperCase();
       } else if (selType === 'upi') {
         const upi = document.getElementById('newUpiIdInput')?.value?.trim() || '';
         const holder = document.getElementById('newUpiHolderInput')?.value?.trim() || '';
         if (!upi) { showToast('Please enter a valid UPI ID'); return; }
 
         newItem.upiId = upi;
-        newItem.holderName = holder || 'NIROD BEHERA';
+        newItem.holderName = holder || 'RAJKUMAR';
       } else if (selType === 'usdt') {
         const net = document.getElementById('newUsdtNetworkSelect')?.value || 'TRC-20 (Tron)';
         const addr = document.getElementById('newUsdtAddressInput')?.value?.trim() || '';
@@ -14162,7 +14162,7 @@
       const amtVal = parseFloat(document.getElementById('customQrAmountInput')?.value) || 500;
       const u = appData.user || {};
       const payId = u.payId || '9876548808@ektapay';
-      const fullName = u.name || 'Nirod behera';
+      const fullName = u.name || 'Rajkumar';
       const upiUri = 'upi://pay?pa=' + payId + '&pn=' + encodeURIComponent(fullName) + '&am=' + amtVal + '&cu=INR';
       
       closeModal('generateAmountQrModal');
@@ -15995,7 +15995,7 @@
             AK
           </div>
           <div>
-            <div style="font-weight: 800; font-size: 16px;" id="sideDrawerUserName">Nirod Behera</div>
+            <div style="font-weight: 800; font-size: 16px;" id="sideDrawerUserName">Rajkumar</div>
             <div style="font-size: 11px; opacity: 0.9;" id="sideDrawerUserPhone">+91 7013893165</div>
           </div>
         </div>
@@ -16587,7 +16587,7 @@
       const u = appData.user || {};
       const nameInput = document.getElementById('checkoutAddressName');
       const phoneInput = document.getElementById('checkoutAddressPhone');
-      if (nameInput && !nameInput.value) nameInput.value = u.name || 'Nirod Behera';
+      if (nameInput && !nameInput.value) nameInput.value = u.name || 'Rajkumar';
       if (phoneInput && !phoneInput.value) phoneInput.value = u.mobile || '7013893165';
 
       const walletBalLabel = document.getElementById('checkoutWalletBalanceLabel');
@@ -16639,7 +16639,7 @@
     }
 
     async function submitFinalMallOrder() {
-      const name = document.getElementById('checkoutAddressName')?.value.trim() || 'Nirod Behera';
+      const name = document.getElementById('checkoutAddressName')?.value.trim() || 'Rajkumar';
       const phone = document.getElementById('checkoutAddressPhone')?.value.trim() || '7013893165';
       const street = document.getElementById('checkoutAddressStreet')?.value.trim() || 'Flat 402, Green Valley, Andheri West';
       const city = document.getElementById('checkoutAddressCity')?.value.trim() || 'Mumbai';
@@ -17422,7 +17422,7 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             userId: u.id || 'EPY98808',
-            userName: u.name || 'Nirod Behera',
+            userName: u.name || 'Rajkumar',
             userMobile: u.mobile || '9876548808',
             amount: amount,
             method: methodNames[selectedDepositMethod] || 'UPI',
@@ -17471,7 +17471,7 @@
       updateLockPinBoxes();
 
       const u = appData.user || {};
-      const fullName = u.name || [u.firstName, u.lastName].filter(Boolean).join(' ') || 'Nirod Behera';
+      const fullName = u.name || [u.firstName, u.lastName].filter(Boolean).join(' ') || 'Rajkumar';
       const initials = ((u.firstName && u.firstName[0]) || (u.name && u.name[0]) || 'N') + ((u.lastName && u.lastName[0]) || 'B');
       const phone = u.mobile ? ('+91 ' + u.mobile) : '+91 9876548808';
 
@@ -18672,7 +18672,7 @@
           </div>
         </div>
         <div style="display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 19px; font-weight: 800;">
-          <span id="lockScreenUserName">Nirod Behera</span>
+          <span id="lockScreenUserName">Rajkumar</span>
           <i class="fa-solid fa-circle-check" style="color: #B9F6CA; font-size: 15px;"></i>
         </div>
         <div style="font-size: 13px; color: rgba(255,255,255,0.92); margin-top: 2px;" id="lockScreenUserPhone">+91 9876548808</div>

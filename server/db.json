@@ -12,10 +12,10 @@
   "user": {
     "id": "EPY98808",
     "username": "ep_master_8808",
-    "firstName": "Nirod",
+    "firstName": "Rajkumar",
     "middleName": "",
-    "lastName": "Behera",
-    "name": "Nirod Behera",
+    "lastName": "",
+    "name": "Rajkumar",
     "mobile": "9876548808",
     "maskedMobile": "xxxxxx8808",
     "email": "support@ektapay.com",
@@ -37,7 +37,7 @@
     "dailyPayoutRate": 0,
     "rewardPoints": 0,
     "payId": "9876548808@ektapay",
-    "createdAt": "2026-12-08T20:04:30.831Z"
+    "createdAt": "2026-12-29T08:42:09.475Z"
   },
   "giftCards": [
     {
@@ -1035,10 +1035,10 @@
     {
       "id": "EPY98808",
       "username": "ep_master_8808",
-      "firstName": "Nirod",
+      "firstName": "Rajkumar",
       "middleName": "",
-      "lastName": "Behera",
-      "name": "Nirod Behera",
+      "lastName": "",
+      "name": "Rajkumar",
       "mobile": "9876548808",
       "maskedMobile": "xxxxxx8808",
       "email": "support@ektapay.com",
@@ -1060,37 +1060,7 @@
       "dailyPayoutRate": 0,
       "rewardPoints": 0,
       "payId": "9876548808@ektapay",
-      "createdAt": "2026-12-08T20:04:30.831Z"
-    },
-    {
-      "id": "EPY539272",
-      "username": "ep_audit_9272",
-      "firstName": "Audit",
-      "middleName": "",
-      "lastName": "Test User",
-      "name": "Audit Test User",
-      "mobile": "9111222333",
-      "maskedMobile": "xxxxxx2333",
-      "email": "audittest@ektapay.com",
-      "emailVerified": true,
-      "state": "",
-      "city": "",
-      "mpin": "4321",
-      "securityPin": "4321",
-      "password": "",
-      "referralCode": "REF_EPY539272",
-      "referredBy": "SYSTEM",
-      "referralEarnings": 0,
-      "firstDepositBonusPaid": false,
-      "isActivated": false,
-      "status": "INACTIVE",
-      "walletBalance": 0,
-      "cashbackEarned": 0,
-      "dailyInterestWallet": 0,
-      "dailyPayoutRate": 0,
-      "rewardPoints": 0,
-      "payId": "9111222333@ektapay",
-      "createdAt": "2026-12-08T20:04:58.557Z"
+      "createdAt": "2026-12-29T08:42:09.475Z"
     }
   ],
   "adminAuth": {
@@ -1176,9 +1146,44 @@
         "token": "adm_3d7d85c977d2f13dfd8feee1f0c7e048c7c4ae58232b83dd",
         "createdAt": 1796760309233,
         "expiresAt": 1797365109233
+      },
+      {
+        "token": "adm_64d29abef79fcb122fe3f8bce9f537984c68e14956fc5b46",
+        "createdAt": 1796806739317,
+        "expiresAt": 1797411539317
+      },
+      {
+        "token": "adm_704128cbe5bf15d1bd9f383ac37e8875444d6e3847324c6a",
+        "createdAt": 1796806739443,
+        "expiresAt": 1797411539443
+      },
+      {
+        "token": "adm_4c5258f220ab2a08264f554fc2cf8d58dfc4eb1c9f4d8572",
+        "createdAt": 1797831475222,
+        "expiresAt": 1798436275222
+      },
+      {
+        "token": "adm_301157d81e9c3d78214bc4c70bfeb5e740fdf2dd766591ee",
+        "createdAt": 1797831475324,
+        "expiresAt": 1798436275324
+      },
+      {
+        "token": "adm_85376fc09d5f8958c836d7a902db905333c392b01a9fc9b8",
+        "createdAt": 1798533697583,
+        "expiresAt": 1799138497583
+      },
+      {
+        "token": "adm_ad292366bee4a5d8e67228c78ff83982f9f57fa4fea89779",
+        "createdAt": 1798533697705,
+        "expiresAt": 1799138497705
+      },
+      {
+        "token": "adm_6154d329ed886f5a289b043ac2c845f0fb293a25e1db9b4d",
+        "createdAt": 1798533727228,
+        "expiresAt": 1799138527228
       }
     ],
-    "lastLogin": "2026-12-08T20:05:09.233Z"
+    "lastLogin": "2026-12-29T08:42:07.228Z"
   },
   "systemSettings": {
     "appName": "EasyPay",
@@ -1234,7 +1239,7 @@
     "tickets": [],
     "latestWinner": {
       "drawDate": "20 Nov 2026, 8:00 PM",
-      "winnerName": "Nirod behera",
+      "winnerName": "Rajkumar",
       "winnerMobile": "xxxxxx8808",
       "userMobileRaw": "9876548808",
       "userId": "EPY98808",
@@ -1242,13 +1247,13 @@
       "tier": "Direct Entry",
       "prizeWon": "₹25,000 Mega Cash",
       "amount": 25000,
-      "announcement": "Congratulations to Nirod behera for winning the Sunday 8:00 PM Draw (TKT-SUN-42569)!"
+      "announcement": "Congratulations to Rajkumar for winning the Sunday 8:00 PM Draw (TKT-SUN-42569)!"
     },
     "pastDraws": [
       {
         "drawId": "DRAW_SUN_680116",
         "date": "20 Nov 2026, 8:00 PM",
-        "winnerName": "Nirod behera",
+        "winnerName": "Rajkumar",
         "ticketId": "TKT-SUN-42569",
         "tier": "Lucky Draw Entry",
         "prize": "₹25,000",

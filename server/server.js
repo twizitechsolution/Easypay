@@ -1031,14 +1031,14 @@ async function requestHandler(req, res) {
         accountMasked: '3098XXXXXXXX8491',
         accountRaw: '30981928491',
         ifsc: 'SBIN0001234',
-        holderName: 'NIROD BEHERA',
+        holderName: 'RAJKUMAR',
         isPrimary: true
       },
       {
         id: 'pay_detail_2',
         type: 'upi',
         upiId: '7013893165@easypay',
-        holderName: 'NIROD BEHERA',
+        holderName: 'RAJKUMAR',
         isPrimary: false
       },
       {
@@ -1072,7 +1072,7 @@ async function requestHandler(req, res) {
               accountMasked: '3098XXXXXXXX8491',
               accountRaw: '30981928491',
               ifsc: 'SBIN0001234',
-              holderName: 'NIROD BEHERA',
+              holderName: 'RAJKUMAR',
               isPrimary: true
             }
           ];
@@ -2051,7 +2051,7 @@ async function requestHandler(req, res) {
           folioNumber: folioNum,
           userId: u ? u.id : 'EPY98808',
           userMobile: u ? u.mobile : '9876548808',
-          userName: u ? u.name : 'Nirod Behera'
+          userName: u ? u.name : 'Rajkumar'
         };
 
         data.investments = data.investments || [];
@@ -4105,7 +4105,7 @@ async function requestHandler(req, res) {
           id: 'DEP_' + Date.now().toString().slice(-6),
           timestamp: new Date().toISOString(),
           userId: payload.userId || 'EPY98808',
-          userName: payload.userName || 'Nirod Behera',
+          userName: payload.userName || 'Rajkumar',
           userMobile: payload.userMobile || '9876548808',
           amount: parseFloat(payload.amount) || 1000,
           method: payload.method || 'Instant UPI',

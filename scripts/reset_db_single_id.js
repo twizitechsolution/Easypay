@@ -15,10 +15,10 @@ const prevOrdersCount = Array.isArray(db.orders) ? db.orders.length : 0;
 const masterUser = {
   id: 'EPY98808',
   username: 'ep_master_8808',
-  firstName: 'Nirod',
+  firstName: 'Rajkumar',
   middleName: '',
-  lastName: 'Behera',
-  name: 'Nirod Behera',
+  lastName: '',
+  name: 'Rajkumar',
   mobile: '9876548808',
   maskedMobile: 'xxxxxx8808',
   email: 'support@ektapay.com',
